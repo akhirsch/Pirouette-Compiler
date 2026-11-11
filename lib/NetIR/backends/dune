@@ -1,7 +1,7 @@
 (library
  (name backend)
  (public_name pirc.backend)
- (libraries ppxlib)
+ (libraries cohttp cohttp-lwt-unix lwt lwt.unix unix uri ppxlib)
  (instrumentation
   (backend bisect_ppx))
  (preprocess
