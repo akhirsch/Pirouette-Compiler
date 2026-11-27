@@ -1,6 +1,6 @@
 {
 open Lexing
-open Parser
+open Tokens
 
 exception SyntaxError of string
 

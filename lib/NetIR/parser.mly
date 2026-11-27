@@ -1,58 +1,18 @@
+%parameter <A : Ast.Address>
+
 %{
-    open Ast.PosInfo_AST
+    module AST = Ast.MkAST (Metainfo.Meta.PosInfo) (A)
+    open AST
+
     let mkpos (s : Lexing.position) (e : Lexing.position) : Metainfo.Meta.PosInfo.t =
         {
         filename = s.pos_fname;
         start = (s.pos_lnum, s.pos_cnum - s.pos_bol);
         stop = (e.pos_lnum, e.pos_cnum - e.pos_bol)
         }
-
-    (* An emulated location's address: `http://<host>:<port>` + optional
-       '/' suffix.
-       Note that we reject user info, paths, queries and fragments. *)
-    let address_re = Str.regexp "^http://\\([A-Za-z0-9.-]+\\):\\([0-9]+\\)/?$"
-
-    (* Parses `address` into its host and port, or says what's wrong with it *)
-    let parse_address (address : string) : (string * int, string) result =
-        (* Failure helper *)
-        let fail reason = Result.Error (Printf.sprintf "'%s' %s" address reason) in
-        (* Ensure we match *)
-        if not (Str.string_match address_re address 0) then
-          fail "must be of the form http://<host>:<port>"
-        else
-          (* Get host *)
-          let host = Str.matched_group 1 address in
-          (* Get port
-             Note: `int_of_string_opt` gives `None` for ports too big for an `int` *)
-          match int_of_string_opt (Str.matched_group 2 address) with
-          | Some port when port >= 1 && port <= 65535 -> Result.Ok (host, port)
-          | _ -> fail "must have a port between 1 and 65535"
 %}
 
-(* Type literals *)
-%token UNITTY INTTY FLOATTY CHARTY STRINGTY BOOLTY ARROW LOCTY
-
-(*Unop*)
-%token MINUS NOT
-
-(*Binop*)
-%token PLUS TIMES DIV AND OR EQ NEQ LT LEQ GT GEQ
-
-(*Expr*)
-%token <int> INTLIT
-%token <float> FLOATLIT
-%token <char> CHARLIT
-%token <string> ID
-%token <string> STRINGLIT LOCLIT
-%token TRUELIT FALSELIT MATCH WITH END UNITLIT
-%token SEND RECV CHOOSE CHOICE AMI TO FROM FOR
-%token TYPEDECL COLON WALRUS IMPORT BAR
-%token EMULATEDLOCDECL DOUBLEARROW
-%token WILDCARD LPAREN RPAREN LBRACK RBRACK 
-%token LBRACE RBRACE FUN ALLOW DATA COMMA SEMICOLON
-%token EOF
-
-%start <Ast.PosInfo_AST.program> program
+%start <Ast.MkAST(Metainfo.Meta.PosInfo)(A).program> program
 %%
 
     program:
@@ -63,6 +23,9 @@
 
     loclit:
     | s=LOCLIT {(mkpos $startpos $endpos, s)}
+
+    strlit:
+    | s=STRINGLIT {(mkpos $startpos $endpos, s)}
 
     lab:
     | LBRACK s=loclit RBRACK    { Label s }
@@ -144,13 +107,16 @@
     | s=id                      {Var (mkpos $startpos $endpos, s)}
 
     decl:
-    | EMULATEDLOCDECL s=id  a=STRINGLIT
+    | EMULATEDLOCDECL s=id a=option(strlit)
         {
-            let apos = mkpos $startpos(a) $endpos(a) in
-            match parse_address a with
-            | Result.Ok (host, port) -> EmulatedLocDecl (mkpos $startpos $endpos, s, (apos, host, port))
+            let pos = mkpos $startpos $endpos in
+            match A.of_literal a with
+            (* Qualified: Menhir's own [exception Error] hides [Result.Error] here *)
+            | Result.Ok address -> EmulatedLocDecl (pos, s, address)
             | Result.Error reason ->
-                failwith (Metainfo.Meta.PosInfo.string_of_mi apos ^ " " ^ reason)
+                (* Point at the literal if there's one, or else at the whole declaration *)
+                let error_pos = match a with Some (apos, _) -> apos | None -> pos in
+                failwith (Metainfo.Meta.PosInfo.string_of_mi error_pos ^ " " ^ reason)
         }
     | s=id COLON t=typ                              {TypeDecl (mkpos $startpos $endpos, s, t)}
     | TYPEDECL s=id WALRUS t=typ                    {TypeAliasDecl (mkpos $startpos $endpos, s, t)}
