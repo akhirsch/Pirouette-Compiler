@@ -813,19 +813,21 @@ let expr_suite =
 (* ----- Decl Tests ----- *)
 
 let expected_locdecl =
-  "n0 [label=\"EmulatedLocDecl [test.ml: 1:15--1:16]\"];\n\
+  "n0 [label=\"EmulatedLocDecl [test.ml: 1:0--1:48]\"];\n\
    n0 -> n1;\n\
    n0 -> n2;\n\
-   n1 [label=\"Name test [test.ml: 2:20--2:50]\"];\n\
-   n2 [label=\"Hostname http://192.168.1.1 [test.ml: 3:31--3:41]\"];\n"
+   n1 [label=\"Name test [test.ml: 1:18--1:22]\"];\n\
+   n2 [label=\"Address http://192.168.1.1:8000 [test.ml: 1:23--1:48]\"];\n"
 
 let test_locdecl =
   DotAST.node_counter := 0;
-  let pos = { filename = "test.ml"; start = (1, 15); stop = (1, 16) } in
-  let pos2 = { filename = "test.ml"; start = (2, 20); stop = (2, 50) } in
-  let pos3 = { filename = "test.ml"; start = (3, 31); stop = (3, 41) } in
+  (* Positions as if parsed from:
+     emulated location test "http://192.168.1.1:8000" *)
+  let pos = { filename = "test.ml"; start = (1, 0); stop = (1, 48) } in
+  let pos2 = { filename = "test.ml"; start = (1, 18); stop = (1, 22) } in
+  let pos3 = { filename = "test.ml"; start = (1, 23); stop = (1, 48) } in
   let expr =
-    EmulatedLocDecl (pos, (pos2, "test"), (pos3, "http://192.168.1.1"))
+    EmulatedLocDecl (pos, (pos2, "test"), (pos3, "192.168.1.1", 8000))
   in
   let out, _ = DotAST.dot_decl Meta.string_of_mi expr in
   out

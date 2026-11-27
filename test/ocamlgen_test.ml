@@ -180,9 +180,9 @@ let suite =
     (* emulated location decl: just a no op binding at runtime *)
     "emlocdecl"
     >:: test_decl
-          "let _ = let _emulated_location = (\"alice\", \"http://127.0.0.0\") \
+          "let _ = let _emulated_location = (\"alice\", \"127.0.0.1\", 8000) \
            in ()"
-          (emlocdecl "alice" "http://127.0.0.0");
+          (emlocdecl "alice" "127.0.0.1" 8000);
     (* defn decl: f with one param x that returns x *)
     "defndecl"
     >:: test_decl "let f x = x" (defndecl "f" [ varpat "x" ] (var "x"));
