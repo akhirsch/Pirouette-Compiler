@@ -1,10 +1,29 @@
+(** The address of an emulated location, which differs across backends. For
+    instance, the dummy backend needs none, while the HTTP backend needs a host
+    and port. *)
+module type Address = sig
+  type 'm t
+  (** An address, with metadata of type ['m] *)
+
+  val of_literal : ('m * string) option -> ('m t, string) result
+  (** Builds an address from the string literal that may follow the location's
+      name, or says what's wrong with it *)
+
+  val to_literal : 'm t -> ('m * string) option
+  (** The string literal the address was built from, if any *)
+
+  val map : ('a -> 'b) -> 'a t -> 'b t
+  (** Changes the address's metadata *)
+end
+
 module type AST = sig
   type m
   type name = m * string
 
-  type address = m * string * int
-  (** The host and port of an emulated location, parsed from a quoted
-      `http://<host>:<port>` literal. *)
+  module Address : Address
+
+  type address = m Address.t
+  (** The backend-specific address of an emulated location *)
 
   type typ =
     | VarTy of m * name
@@ -86,10 +105,13 @@ module type AST = sig
   type program = decl list
 end
 
-module MkAST (M : Metainfo.Meta.Metainfo) = struct
+module MkAST (M : Metainfo.Meta.Metainfo) (A : Address) = struct
   type m = M.t
   type name = M.t * string
-  type address = M.t * string * int
+
+  module Address = A
+
+  type address = m A.t
 
   type typ =
     | VarTy of M.t * name
@@ -169,5 +191,3 @@ module MkAST (M : Metainfo.Meta.Metainfo) = struct
 
   type program = decl list
 end
-
-module PosInfo_AST = MkAST (Metainfo.Meta.PosInfo)
