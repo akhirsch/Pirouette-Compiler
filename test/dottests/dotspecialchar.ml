@@ -1,6 +1,6 @@
 module Meta = Metainfo.Meta.PosInfo
-module AST = Netir.Ast.MkAST (Meta)
-module DotAST = Netir.Dot_ast.MkDotAST (Meta)
+module AST = Ast.MkAST (Meta) (Netir.Addresses.Dummy)
+module DotAST = Netir.Dot_ast.MkDotAST (Meta) (Netir.Addresses.Dummy)
 open AST
 open Meta
 
