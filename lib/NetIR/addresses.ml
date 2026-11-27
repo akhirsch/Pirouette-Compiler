@@ -1,4 +1,4 @@
-(* The addresses of emulated locations, one module per backend *)
+(* The addresses of emulated locations. *)
 
 (* The dummy backend doesn't send anything, so a location has no address *)
 module Dummy : Ast.Address with type 'm t = unit = struct
