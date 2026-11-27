@@ -1,8 +1,10 @@
-module MkDotAST (M : sig
-  include Metainfo.Meta.Metainfo
-end) =
+module MkDotAST
+    (M : sig
+      include Metainfo.Meta.Metainfo
+    end)
+    (A : Ast.Address) =
 struct
-  module AST = Ast.MkAST (M)
+  module AST = Ast.MkAST (M) (A)
   open AST
 
   let spf = Printf.sprintf
@@ -24,11 +26,14 @@ struct
       node_name )
 
   let dot_address string_of_info address =
-    let node_name = generate_node_name () in
-    let info, host, port = address in
-    ( spf "%s [label=\"Address http://%s:%d %s\"];\n" node_name
-        (String.escaped host) port (string_of_info info),
-      node_name )
+    match A.to_literal address with
+    | None -> None
+    | Some (info, literal) ->
+        let node_name = generate_node_name () in
+        Some
+          ( spf "%s [label=\"Address %s %s\"];\n" node_name
+              (String.escaped literal) (string_of_info info),
+            node_name )
 
   let dot_lab string_of_info (label : lab) =
     let node_name = generate_node_name () in
@@ -455,13 +460,17 @@ struct
     match decl with
     | EmulatedLocDecl (m, name, address) ->
         let c1, n1 = dot_name string_of_info name in
-        let c2, n2 = dot_address string_of_info address in
         let decl_node =
           spf "%s [label=\"EmulatedLocDecl %s\"];\n" node_name
             (string_of_info m)
         in
         let edge1 = spf "%s -> %s;\n" node_name n1 in
-        let edge2 = spf "%s -> %s;\n" node_name n2 in
+        (* Backends without addresses have no address node *)
+        let edge2, c2 =
+          match dot_address string_of_info address with
+          | None -> ("", "")
+          | Some (c2, n2) -> (spf "%s -> %s;\n" node_name n2, c2)
+        in
         (decl_node ^ edge1 ^ edge2 ^ c1 ^ c2, node_name)
     | TypeDecl (m, name, typ) ->
         let c1, n1 = dot_name string_of_info name in

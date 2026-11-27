@@ -1,7 +1,9 @@
-module MkDotAST (M : sig
-  include Metainfo.Meta.Metainfo
-end) : sig
-  module AST : module type of Ast.MkAST (M)
+module MkDotAST
+    (M : sig
+      include Metainfo.Meta.Metainfo
+    end)
+    (A : Ast.Address) : sig
+  module AST : module type of Ast.MkAST (M) (A)
 
   (**This module allows you to visualize an AST via DOT, a language that describes graphs. [generate_dot_code] will
   output a string of DOT code, which then can be written to a file or copied and visualized via the command line
@@ -73,12 +75,14 @@ end) : sig
       - Returns: A tuple of strings where the first element is the dot code for
         the name and the second element is the node name of the name. *)
 
-  val dot_address : (AST.m -> string) -> AST.address -> string * string
+  val dot_address : (AST.m -> string) -> AST.address -> (string * string) option
   (** [dot_address string_of_info address] generates DOT code for an address.
 
-      - [address] is a tuple of info, host and port.
-      - Returns: A tuple of strings where the first element is the dot code for
-        the address and the second element is the node name of the address. *)
+      - [address] is the backend-specific address of an emulated location.
+      - Returns: [None] if the address has no literal (e.g. the dummy
+        backend's). Otherwise, a tuple of strings where the first element is the
+        dot code for the address and the second element is the node name of the
+        address. *)
 
   val dot_lab : (AST.m -> string) -> AST.lab -> string * string
   (** [dot_lab string_of_info label] generates DOT code for a label.
