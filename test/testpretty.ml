@@ -1,7 +1,17 @@
 open OUnit2
-module A = Netir.Nometa
 
-module P = Netir.Prettyprint.MkPrettify (Netir.Ast.MkAST (Metainfo.Meta.TrivInfo))
+(* Most tests don't declare locations, so any backend's addresses will do *)
+module A = Netir.Nometa.Make (Netir.Addresses.Dummy)
+
+module P =
+  Netir.Prettyprint.MkPrettify
+    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Dummy))
+
+module Http_A = Netir.Nometa.Make (Netir.Addresses.Http)
+
+module Http_P =
+  Netir.Prettyprint.MkPrettify
+    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Http))
 
 open A
 open P
@@ -111,8 +121,11 @@ let suite =
     "ami" >:: test_eq_string "AmI A" (prettify_expr (ami (loclit "A")));
     (* Declaration Tests *)
     "emulated location"
+    >:: test_eq_string "emulated location A" (prettify_decl (emlocdecl "A" ()));
+    "emulated location with HTTP address"
     >:: test_eq_string "emulated location A \"http://192.168.0.1:8000\""
-          (prettify_decl (emlocdecl "A" "192.168.0.1" 8000));
+          (Http_P.prettify_decl
+             (Http_A.emlocdecl "A" ((), "192.168.0.1", 8000)));
     "type decl"
     >:: test_eq_string "foo : int" (prettify_decl (typedecl "foo" intty));
     "type alias decl"

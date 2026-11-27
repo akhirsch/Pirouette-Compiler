@@ -1,6 +1,18 @@
 open OUnit2
-module G = Netir.Ocamlgen.MkOcamlGen (Netir.Ast.MkAST (Metainfo.Meta.TrivInfo))
-open Netir.Nometa
+
+(* Most tests don't declare locations, so any backend's addresses will do *)
+module G =
+  Netir.Ocamlgen.MkOcamlGen
+    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Dummy))
+
+module N = Netir.Nometa.Make (Netir.Addresses.Dummy)
+
+module Http_G =
+  Netir.Ocamlgen.MkOcamlGen
+    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Http))
+
+module Http_N = Netir.Nometa.Make (Netir.Addresses.Http)
+open N
 
 (* run a NetIR expr through the generator and print the resulting OCaml *)
 
@@ -179,10 +191,17 @@ let suite =
           (importdecl "mylib");
     (* emulated location decl: just a no op binding at runtime *)
     "emlocdecl"
-    >:: test_decl
-          "let _ = let _emulated_location = (\"alice\", \"127.0.0.1\", 8000) \
-           in ()"
-          (emlocdecl "alice" "127.0.0.1" 8000);
+    >:: test_decl "let _ = let _emulated_location = \"alice\" in ()"
+          (emlocdecl "alice" ());
+    ( "emlocdecl with HTTP address" >:: fun _ ->
+      assert_equal ~printer:Fun.id
+        "let _ = let _emulated_location = (\"alice\", \
+         \"http://127.0.0.1:8000\") in ()"
+        (Ppxlib.Pprintast.string_of_structure
+           [
+             Http_G.decl_gen "Bob"
+               (Http_N.emlocdecl "alice" ((), "127.0.0.1", 8000));
+           ]) );
     (* defn decl: f with one param x that returns x *)
     "defndecl"
     >:: test_decl "let f x = x" (defndecl "f" [ varpat "x" ] (var "x"));
