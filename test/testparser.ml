@@ -532,10 +532,81 @@ let expr_suite =
 (* -- DECL TESTS -- *)
 
 let emulated_loc_decl_test _ =
-  let full_program_text = "emulated location test \"http://127.0.0.0\"" in
+  let full_program_text = "emulated location test \"http://127.0.0.1:8000\"" in
   match program_of_text full_program_text with
-  | [ EmulatedLocDecl (_, (_, "test"), (_, "http://127.0.0.0")) ] -> ()
+  | [ EmulatedLocDecl (_, (_, "test"), (apos, "127.0.0.1", 8000)) ] ->
+      (* The address spans the string literal, quotes included *)
+      assert_equal ~printer:Metainfo.Meta.PosInfo.string_of_mi
+        { filename = ""; start = (1, 23); stop = (1, 46) }
+        apos
   | _ -> assert_failure "EmulatedLocDecl did not parse"
+
+(* A single trailing '/' still doesn't give us a path *)
+let emulated_loc_decl_trailing_slash_test _ =
+  let full_program_text = "emulated location test \"http://localhost:8000/\"" in
+  match program_of_text full_program_text with
+  | [ EmulatedLocDecl (_, (_, "test"), (_, "localhost", 8000)) ] -> ()
+  | _ -> assert_failure "EmulatedLocDecl with a trailing '/' did not parse"
+
+(** Checks the declaration with `address` is rejected with `reason` *)
+let assert_invalid_address address reason _ =
+  let full_program_text =
+    Printf.sprintf "emulated location test \"%s\"" address
+  in
+  (* The error points at the string literal, quotes included: it starts at
+     column 23 and is the address plus its two quotes long *)
+  let stop = 23 + String.length address + 2 in
+  let expected = Printf.sprintf "[: 1:23--1:%d] '%s' %s" stop address reason in
+  match program_of_text full_program_text with
+  | exception Failure actual -> assert_equal ~printer:Fun.id expected actual
+  | _ -> assert_failure (Printf.sprintf "'%s' was accepted" address)
+
+let invalid_address_suite =
+  [
+    "No scheme"
+    >:: assert_invalid_address "localhost:8000"
+          "must be of the form http://<host>:<port>";
+    "Other scheme"
+    >:: assert_invalid_address "https://localhost:8000"
+          "must be of the form http://<host>:<port>";
+    "User info"
+    >:: assert_invalid_address "http://user@localhost:8000"
+          "must be of the form http://<host>:<port>";
+    "Query"
+    >:: assert_invalid_address "http://localhost:8000?a=1"
+          "must be of the form http://<host>:<port>";
+    "Fragment"
+    >:: assert_invalid_address "http://localhost:8000#a"
+          "must be of the form http://<host>:<port>";
+    "Path"
+    >:: assert_invalid_address "http://localhost:8000/send"
+          "must be of the form http://<host>:<port>";
+    "No port"
+    >:: assert_invalid_address "http://localhost"
+          "must be of the form http://<host>:<port>";
+    "Empty host"
+    >:: assert_invalid_address "http://:8000"
+          "must be of the form http://<host>:<port>";
+    "Bad host character"
+    >:: assert_invalid_address "http://local_host:8000"
+          "must be of the form http://<host>:<port>";
+    "Empty port"
+    >:: assert_invalid_address "http://localhost:"
+          "must be of the form http://<host>:<port>";
+    "Non-numeric port"
+    >:: assert_invalid_address "http://localhost:abc"
+          "must be of the form http://<host>:<port>";
+    "Port 0"
+    >:: assert_invalid_address "http://localhost:0"
+          "must have a port between 1 and 65535";
+    "Port too large"
+    >:: assert_invalid_address "http://localhost:65536"
+          "must have a port between 1 and 65535";
+    (* Too big for an `int`, so `int_of_string` alone would raise *)
+    "Port overflows int"
+    >:: assert_invalid_address "http://localhost:99999999999999999999"
+          "must have a port between 1 and 65535";
+  ]
 
 let type_decl_test _ =
   let full_program_text = "test : int" in
@@ -630,6 +701,9 @@ let var_decl_long_type_test _ =
 let decl_suite =
   [
     "EmulatedLocDecl" >:: emulated_loc_decl_test;
+    "EmulatedLocDecl with trailing slash"
+    >:: emulated_loc_decl_trailing_slash_test;
+    "EmulatedLocDecl invalid address" >::: invalid_address_suite;
     "TypeDecl" >:: type_decl_test;
     "TypeAliasDecl" >:: type_alias_decl_test;
     "Empty DefnDecl" >:: empty_defndecl_test;
@@ -691,6 +765,18 @@ let unknown_escape_str_test _ =
   let error = Netir.Lexer.SyntaxError "Unknown escape sequence: \\a" in
   assert_raises error (fun () -> parse_expr "\"\\a\"")
 
+(* The literal is read in several pieces ("a", "\n", "b", closing quote), so
+   this checks its position still spans the whole literal, quotes included *)
+let str_position_test _ =
+  (* parse_expr wraps the input as `test := "a\nb";`, so the literal starts
+     at column 8 and is 6 characters long *)
+  match parse_expr "\"a\\nb\"" with
+  | StringLit (pos, "a\nb") ->
+      assert_equal ~printer:Metainfo.Meta.PosInfo.string_of_mi
+        { filename = ""; start = (1, 8); stop = (1, 14) }
+        pos
+  | _ -> assert_failure "String with escape did not parse"
+
 let misc_suite =
   [
     "Newline Char" >:: newline_char_test;
@@ -703,6 +789,7 @@ let misc_suite =
     "Quote Str" >:: quote_str_test;
     "Backslash Str" >:: backslash_str_test;
     "Unknown Escape Str" >:: unknown_escape_str_test;
+    "Str Position" >:: str_position_test;
   ]
 
 let suite =

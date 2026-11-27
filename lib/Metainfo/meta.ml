@@ -14,7 +14,7 @@ module PosInfo = struct
   type t = {
     filename : string;
     start : int * int (*line, column *);
-    stop : int * int;
+    stop : int * int; (* line, column (exclusive, like `Lexer.lexeme_end`) *)
   }
 
   let string_of_mi { filename; start = l1, c1; stop = l2, c2 } =
