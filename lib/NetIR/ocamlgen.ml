@@ -195,15 +195,17 @@ module MkOcamlGen (Net : NetAST) = struct
   let decl_gen (me : string) (d : Net.decl) : structure_item =
     let expr_gen = expr_gen me in
     match d with
-    | Net.EmulatedLocDecl (_, (_, l), (_, host, port)) ->
+    | Net.EmulatedLocDecl (_, (_, l), a) ->
         (* Net.EmulatedLocDecl handles declarations of emulated locations *)
+        let location =
+          match Net.Address.to_literal a with
+          | None -> estring ~loc l
+          | Some (_, address) ->
+              [%expr [%e estring ~loc l], [%e estring ~loc address]]
+        in
         [%stri
           let _ =
-            let _emulated_location =
-              ([%e estring ~loc l], [%e estring ~loc host], [%e eint ~loc port])
-              (* estring/eint convert the location name, host and port into
-                 OCaml expressions in the generated AST *)
-            in
+            let _emulated_location = [%e location] in
             ()]
     (* Extract the emulated location name and generate a placeholder
       binding, since the location declaration does not require any runtime behavior 
