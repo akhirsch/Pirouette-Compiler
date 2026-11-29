@@ -15,7 +15,6 @@ let dot = ref false
 let input_filename = ref None
 let input_string = ref ""
 let output_file = ref ""
-(* let loc_name = ref "" *)
 
 let get_file filename =
   (*we only want to allow for one file*)
@@ -49,11 +48,10 @@ let get_dot lexbuf =
 let compiler_output (ast : lexbuf) =
   if !pretty then prettify ast
   else if !dot then get_dot ast
-  else
-    let _ocaml_ast = _PLACEHOLDER ast in
-    (*PLACEHOLDER: replace with something like Ocamlgen.generate_ocaml *)
-    Format.asprintf "Ocamlgen Placeholder"
-(*  "%a@." Ppxlib.Pprintast.structure ocaml_ast     <----- Insert this once ocamlgen is implemented *)
+  (* Use "Alice" as temporary participant name *)
+    else
+    let ocaml_prog = Ocamlgen.program_gen "Alice" (get_decls ast) in
+    Ppxlib.Pprintast.string_of_structure ocaml_prog
 
 let run_compiler (ast : lexbuf) =
   (*If the --pretty flag was given, output the pretty printed code instead of the generated ocaml.*)
