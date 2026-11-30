@@ -144,7 +144,7 @@ let suite =
     (* recursive function f with param x *)
     "recabs" >:: test_expr "let rec f x = x in f" (recabs "f" "x" (var "x"));
     (*----------------- Variant Test ----------------------------*)
-    "empty_variant" >:: test_decl "type false = |" (variantdecl "false" []);
+    "empty_variant" >:: test_decl "type empty = |" (variantdecl "empty" []);
     "one_const_var"
     >:: test_decl
           (* NO white space after = and only two spaces for the constructor arms*)
