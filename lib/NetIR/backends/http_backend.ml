@@ -54,7 +54,6 @@ let ( let**? ) = Lwt_result.bind
 module StringMap = Map.Make (String)
 (** Maps location names to values. *)
 
-(* TODO: How can i namespace these types to avoid collisions (only expose `send`, `recv`, etc.)? *)
 type participant = { name : string; hostname : Uri.t }
 (** A participant in the system with their debug_name (NetIR name) and hostname
     (IP address + port). *)
@@ -145,20 +144,17 @@ type location = { name : string; host : string; port : int }
 (** An emulated location as declared in the choreography: its name and the host
     and port it listens on. *)
 
-(** Builds the state for participant `self` out of every declared location *)
-let create_state ~(self : string) (locations : location list) :
+(** Builds the state for participant `self` out of every declared location
+
+    Precondition: `self` isn't contained in `peers` *)
+let create_state ~(self : location) (peers : location list) :
     (state, init_error) result =
   (* Convert a declared location into a participant *)
   let to_participant ({ name; host; port } : location) : participant =
     { name; hostname = Uri.make ~scheme:"http" ~host ~port () }
   in
-  (* Decompose locations into `self` and our peers *)
-  let* self, peers =
-    match List.partition (fun location -> location.name = self) locations with
-    | me :: _, peers -> Result.Ok (to_participant me, peers)
-    | [], _ -> Result.Error (SelfNotDeclared self)
-  in
   (* Create map from name -> peer *)
+  let self_participant = to_participant self in
   let name_to_peer : peer StringMap.t =
     peers |> List.to_seq
     |> Seq.map (fun location ->
@@ -169,7 +165,7 @@ let create_state ~(self : string) (locations : location list) :
           } ))
     |> StringMap.of_seq
   in
-  Result.Ok { self; name_to_peer }
+  Result.Ok { self = self_participant; name_to_peer }
 
 (** The global state containing our identity & peer information, and used to
     track HTTP requests. Set once by `init`. *)
@@ -352,14 +348,16 @@ let post_message (message_type : message_type) (peer_name : string)
       failwith
         ("HTTP Backend couldn't post message: " ^ http_post_error_to_string err)
 
-(** Sets up participant `self` among the declared `locations` and starts its
-    server. Generated programs call this once, before any other primitive.
+(** Sets up participant `self` among the declared `peers` and starts its server.
+    Generated programs call this once, before any other primitive.
 
     Note: `Lwt.async` explicitly throws upon failure. For example, if the port
-    is already taken, we immediately die. *)
-let init ~(self : string) (locations : location list) : unit =
+    is already taken, we immediately die.
+
+    Precondition: `self` isn't contained in `peers` *)
+let init ~(self : location) (peers : location list) : unit =
   (* Construct state *)
-  let state = create_state ~self locations in
+  let state = create_state ~self peers in
   (* Assign state if not already initialized and no errors occured *)
   (_app_state_ref :=
      match (!_app_state_ref, state) with

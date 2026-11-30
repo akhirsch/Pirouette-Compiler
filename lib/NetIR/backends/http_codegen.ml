@@ -17,8 +17,8 @@ let who_i_am = Dummybackend.who_i_am
 let am_i = Dummybackend.am_i
 
 (* Generated:
-   let () = Http_backend.init ~self:"Alice"
-     [ { Http_backend.name = "Alice"; host = "localhost"; port = 8000 }; ... ] *)
+   let () = Http_backend.init ~self:{ Http_backend.name = "Alice"; host = "localhost"; port = 8000 }
+     [ { Http_backend.name = "Bob"; host = "localhost"; port = 7000 }; ... ] *)
 let init (me : string) (locations : (string * 'm address) list) : structure =
   let location (name, (_, host, port)) =
     [%expr
@@ -28,11 +28,24 @@ let init (me : string) (locations : (string * 'm address) list) : structure =
         port = [%e eint ~loc port];
       }]
   in
+  let self_and_peers =
+    locations |> List.partition (fun (name, _) -> name = me)
+  in
+  let self, peers =
+    match self_and_peers with
+    | [ self ], peers -> (self, peers)
+    | _ ->
+        failwith
+          (Printf.sprintf
+             "HTTP codegen internal failure: Expected exactly one participant \
+              named '%s'"
+             me)
+  in
   [
     [%stri
       let () =
-        Http_backend.init ~self:[%e estring ~loc me]
-          [%e elist ~loc (List.map location locations)]];
+        Http_backend.init ~self:[%e location self]
+          [%e elist ~loc (peers |> List.map location)]];
   ]
 
 let send (_me : string) (payload : expression) (dest : string) =
