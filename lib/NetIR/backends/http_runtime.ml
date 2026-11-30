@@ -37,9 +37,6 @@
    These examples highlight how the implementation synchronizes `send`/`choose`
    with `recv`/`recv_label`. *)
 
-(** Basically *throws* if the given `Result` is an error. *)
-let ( let* ) = Result.bind
-
 (** Basically *awaits* for the given `Lwt.t` promise to be fulfilled. *)
 let ( let** ) = Lwt.bind
 
@@ -91,13 +88,6 @@ type state = {
 (* Errors                                                                    *)
 (*---------------------------------------------------------------------------*)
 
-type init_error =
-  | SelfNotDeclared of string  (** `self` isn't among the given locations *)
-
-let init_error_to_string = function
-  | SelfNotDeclared self ->
-      Printf.sprintf "'%s' isn't among the declared locations" self
-
 type client_error =
   | MethodNotPost  (** We only allow POST for send/choose *)
   | UnknownPath  (** We only allow `/send` and `/choose` *)
@@ -147,8 +137,7 @@ type location = { name : string; host : string; port : int }
 (** Builds the state for participant `self` out of every declared location
 
     Precondition: `self` isn't contained in `peers` *)
-let create_state ~(self : location) (peers : location list) :
-    (state, init_error) result =
+let create_state ~(self : location) (peers : location list) : state =
   (* Convert a declared location into a participant *)
   let to_participant ({ name; host; port } : location) : participant =
     { name; hostname = Uri.make ~scheme:"http" ~host ~port () }
@@ -165,7 +154,7 @@ let create_state ~(self : location) (peers : location list) :
           } ))
     |> StringMap.of_seq
   in
-  Result.Ok { self = self_participant; name_to_peer }
+  { self = self_participant; name_to_peer }
 
 (** The global state containing our identity & peer information, and used to
     track HTTP requests. Set once by `init`. *)
@@ -356,15 +345,10 @@ let post_message (message_type : message_type) (peer_name : string)
 
     Precondition: `self` isn't contained in `peers` *)
 let init ~(self : location) (peers : location list) : unit =
-  (* Construct state *)
-  let state = create_state ~self peers in
-  (* Assign state if not already initialized and no errors occured *)
-  (_app_state_ref :=
-     match (!_app_state_ref, state) with
-     | None, Ok state -> Some state
-     | Some _, _ -> failwith "HTTP Backend init failed: already initialized"
-     | _, Result.Error err ->
-         failwith ("HTTP Backend init failed: " ^ init_error_to_string err));
+  (* Assign state if not already initialized *)
+  (match !_app_state_ref with
+  | None -> _app_state_ref := Some (create_state ~self peers)
+  | Some _ -> failwith "HTTP Backend init failed: already initialized");
   (* Start the server *)
   Lwt.async (fun () ->
       Lwt.catch start_server (fun exn ->
@@ -375,9 +359,6 @@ let init ~(self : location) (peers : location list) : unit =
 (*---------------------------------------------------------------------------*)
 (* Runtime Implementations                                                         *)
 (*---------------------------------------------------------------------------*)
-
-(** Checks if this participant has label `e` *)
-let am_i e = (app_state ()).self.name = e
 
 (** Send [value] to [destination] and block until the peer calls `recv` on said
     value.
