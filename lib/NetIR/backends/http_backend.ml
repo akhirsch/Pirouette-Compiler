@@ -159,7 +159,10 @@ let create_state () : (state, init_error) result =
   let parse_participant (str : string) : (participant, init_error) result =
     (* Get debug name and hostname *)
     let* name, raw_hostname =
-      String.split_first ~sep:"=" str
+      String.index_opt str '='
+      |> Option.map (fun i ->
+          ( String.sub str 0 i,
+            String.sub str (i + 1) (String.length str - i - 1) ))
       |> Option.to_result ~none:(InvalidParticipant (NoDebugName, str))
     in
     (* Parse and ensure host is given *)
