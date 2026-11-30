@@ -2,7 +2,7 @@
 (library
  (name backend)
  (public_name pirc.backend)
- (modules dummybackend)
+ (modules codegen dummybackend http_codegen)
  (libraries ppxlib)
  (instrumentation
   (backend bisect_ppx))
