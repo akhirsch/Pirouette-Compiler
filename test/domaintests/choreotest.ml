@@ -43,9 +43,9 @@ let bob_prog =
          ]);
   ]
 
-(* Test the new choreography_gen function *)
+(* Test the new program_gen function *)
 let generated =
-  Gen.choreography_gen [ ("Alice", alice_prog); ("Bob", bob_prog) ]
+  Gen.program_gen [ ("Alice", alice_prog); ("Bob", bob_prog) ]
 
 let () =
   Pprintast.structure Format.std_formatter generated;

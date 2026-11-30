@@ -1,5 +1,5 @@
 (* we are not manually constructing header and defns this time!!! We want 
-program_gen to do that work so we can verify our partitioning change
+participant_gen to do that work so we can verify our partitioning change
 
 Verifies:
 The location variant is generated before pir_me
@@ -35,6 +35,6 @@ let prog =
   ]
 
 let () =
-  let generated = Gen.program_gen "Alice" prog in
+  let generated = Gen.participant_gen "Alice" prog in
   Pprintast.structure Format.std_formatter generated;
   Format.pp_print_flush Format.std_formatter ()

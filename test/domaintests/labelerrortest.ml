@@ -97,7 +97,7 @@ let bob_prog =
 
 (* Generate the complete program with both participants. *)
 let generated =
-  Gen.choreography_gen
+  Gen.program_gen
     [
       ("Alice", alice_prog);
       ("Bob", bob_prog);
