@@ -11,27 +11,47 @@ type position = {
   next : string;  (** Location we send to *)
 }
 
-(** Locates us in the ring using the arguments the backend was given.
+(** Parses a runner argument of the form `<name>=http://<host>:<port>` *)
+let parse_location (arg : string) : Http_backend.location =
+  let i = String.index arg '=' in
+  let uri =
+    Uri.of_string (String.sub arg (i + 1) (String.length arg - i - 1))
+  in
+  {
+    name = String.sub arg 0 i;
+    host = Option.get (Uri.host uri);
+    port = Option.get (Uri.port uri);
+  }
 
-    The ring is the location names sorted lexicographically, so every
-    participant agrees on the order without being told it.
+(** Starts the backend with the locations the runner gave us, and locates us in
+    the ring.
 
-    Raises if we aren't among the names. *)
+    The runner passes our own location first, then everyone else's. The ring is
+    the location names sorted lexicographically, so every participant agrees on
+    the order without being told it.
+
+    Raises if the arguments are malformed. *)
 let locate () : position =
-  (* Parse the peer names, dropping the hostnames and the program name *)
-  let peers =
-    Sys.argv |> Array.to_list |> List.tl
-    |> List.map (fun arg -> arg |> String.split_on_char '=' |> List.hd)
+  let locations =
+    Sys.argv |> Array.to_list |> List.tl |> List.map parse_location
   in
   (* Our name is first; the ring is everyone sorted *)
-  let me = List.hd peers in
-  let ring = List.sort compare peers in
+  let me = List.hd locations in
+  Http_backend.init ~self:me locations;
+  let ring =
+    locations
+    (* |> List.map (fun (l : Http_backend.location) -> l.name) *)
+    |> List.sort
+         (fun
+           (location_a : Http_backend.location)
+           (location_b : Http_backend.location)
+         -> compare location_a.name location_b.name)
+  in
   let count = List.length ring in
   let index = ring |> List.find_index (( = ) me) |> Option.get in
-  {
-    me;
-    index;
-    count;
-    prev = List.nth ring ((index - 1 + count) mod count);
-    next = List.nth ring ((index + 1) mod count);
-  }
+  let prev, next =
+    ( List.nth ring ((index - 1 + count) mod count),
+      List.nth ring ((index + 1) mod count) )
+  in
+  (* Create record, keeping only location names *)
+  { me = me.name; index; count; prev = prev.name; next = next.name }
