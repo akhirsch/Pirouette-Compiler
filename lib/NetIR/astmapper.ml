@@ -1,6 +1,6 @@
 open Ast
 
-module ASTMapper (A1 : AST) (A2 : AST) = struct
+module ASTMapper (A1 : AST) (A2 : AST with module Address = A1.Address) = struct
   let name_map (f : A1.m -> A2.m) (n : A1.name) : A2.name =
     let m, s = n in
     (f m, s)
@@ -86,7 +86,8 @@ module ASTMapper (A1 : AST) (A2 : AST) = struct
     | A1.AmI (m, e) -> A2.AmI (f m, expr_map f e)
 
   let decl_map (f : A1.m -> A2.m) = function
-    | A1.EmulatedLocDecl (m, n) -> A2.EmulatedLocDecl (f m, name_map f n)
+    | A1.EmulatedLocDecl (m, n, a) ->
+        A2.EmulatedLocDecl (f m, name_map f n, A1.Address.map f a)
     | A1.TypeDecl (m, n, t) -> A2.TypeDecl (f m, name_map f n, typ_map f t)
     | A1.TypeAliasDecl (m, n, t) ->
         A2.TypeAliasDecl (f m, name_map f n, typ_map f t)

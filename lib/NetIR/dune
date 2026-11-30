@@ -1,7 +1,7 @@
 (library
  (name netir)
  (public_name pirc.netir)
- (libraries metainfo ppxlib backend)
+ (libraries ast metainfo ppxlib backend str)
  (preprocess
   (pps ppxlib.metaquot))
  (instrumentation
@@ -11,4 +11,12 @@
  (modules lexer))
 
 (menhir
- (modules parser))
+ (modules tokens)
+ (flags --only-tokens)
+ ; Only the parser has a grammar, so only it can have conflicts
+ (explain false))
+
+(menhir
+ (modules tokens parser)
+ (merge_into parser)
+ (flags --external-tokens Tokens))

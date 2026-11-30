@@ -1,6 +1,20 @@
 open OUnit2
-module G = Netir.Ocamlgen.MkOcamlGen (Netir.Ast.MkAST (Metainfo.Meta.TrivInfo))
-open Netir.Nometa
+
+(* Most tests don't declare locations, so any backend's addresses will do *)
+module G =
+  Netir.Ocamlgen.MkOcamlGen
+    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Dummy))
+    (Backend.Dummybackend)
+
+module N = Netir.Nometa.Make (Netir.Addresses.Dummy)
+
+module Http_G =
+  Netir.Ocamlgen.MkOcamlGen
+    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Http))
+    (Backend.Http_backend)
+
+module Http_N = Netir.Nometa.Make (Netir.Addresses.Http)
+open N
 
 (* run a NetIR expr through the generator and print the resulting OCaml *)
 
@@ -130,7 +144,7 @@ let suite =
     (* recursive function f with param x *)
     "recabs" >:: test_expr "let rec f x = x in f" (recabs "f" "x" (var "x"));
     (*----------------- Variant Test ----------------------------*)
-    "empty_variant" >:: test_decl "type false = |" (variantdecl "false" []);
+    "empty_variant" >:: test_decl "type empty = |" (variantdecl "empty" []);
     "one_const_var"
     >:: test_decl
           (* NO white space after = and only two spaces for the constructor arms*)
@@ -180,7 +194,16 @@ let suite =
     (* emulated location decl: just a no op binding at runtime *)
     "emlocdecl"
     >:: test_decl "let _ = let _emulated_location = \"alice\" in ()"
-          (emlocdecl "alice");
+          (emlocdecl "alice" ());
+    ( "emlocdecl with HTTP address" >:: fun _ ->
+      assert_equal ~printer:Fun.id
+        "let _ = let _emulated_location = (\"alice\", \
+         \"http://127.0.0.1:8000\") in ()"
+        (Ppxlib.Pprintast.string_of_structure
+           [
+             Http_G.decl_gen "Bob"
+               (Http_N.emlocdecl "alice" ((), "127.0.0.1", 8000));
+           ]) );
     (* defn decl: f with one param x that returns x *)
     "defndecl"
     >:: test_decl "let f x = x" (defndecl "f" [ varpat "x" ] (var "x"));
@@ -189,6 +212,28 @@ let suite =
     "one_decl_prog"
     >:: test_program "type nonrec foo = 'bar" "alice"
           [ typealiasdecl "foo" (varty "bar") ];
+    ( "http_prog_inits_backend" >:: fun _ ->
+      assert_equal
+        ~printer:(fun s -> "\n>>>\n" ^ s ^ "\n<<<\n")
+        "type pir_emulated_location =\n\
+        \  | Pir_alice \n\
+        \  | Pir_bob \n\
+         let pir_me = Pir_alice\n\
+         let () =\n\
+        \  Http_runtime.init\n\
+        \    ~self:{ Http_runtime.name = \"alice\"; host = \"localhost\"; port \
+         = 8000 }\n\
+        \    [{ Http_runtime.name = \"bob\"; host = \"127.0.0.1\"; port = 8001 \
+         }]\n\
+         let x = Http_runtime.send \"bob\" 3"
+        (Ppxlib.Pprintast.string_of_structure
+           (Http_G.program_gen "alice"
+              [
+                Http_N.emlocdecl "alice" ((), "localhost", 8000);
+                Http_N.emlocdecl "bob" ((), "127.0.0.1", 8001);
+                Http_N.defndecl "x" []
+                  (Http_N.send (Http_N.intlit 3) "bob");
+              ])) );
     "two_decl_prog"
     >:: test_program "type nonrec foo = 'bar\ntype color = |" "alice"
           [ typealiasdecl "foo" (varty "bar"); variantdecl "color" [] ];

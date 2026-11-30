@@ -1,0 +1,15 @@
+# Builds pirc and runs the test suite in an isolated container (see Containerfile).
+#
+# To test, run the following from the top-level `Pirouette-Compiler/` directory:
+#   podman compose run --rm --build test
+#
+# Exits with the test suite's exit code. Append a command to run something
+# else, e.g. `podman compose run --rm --build test dune test -f test/http_runtime`.
+services:
+  test:
+    build:
+      context: .
+      dockerfile: Containerfile
+    image: localhost/pirc-test
+    # Tests don't need a network (HTTP tests only use the container's loopback)
+    network_mode: none

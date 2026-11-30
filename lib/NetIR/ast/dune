@@ -1,0 +1,9 @@
+; AST is a separate library, so that Menhir's inferred parser types name it `Ast`
+; rather than `Netir.Ast` (which the parser in `netir` can't refer to)
+
+(library
+ (name ast)
+ (public_name pirc.ast)
+ (libraries metainfo)
+ (instrumentation
+  (backend bisect_ppx)))

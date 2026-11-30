@@ -1,7 +1,8 @@
 open Lexing
 
 module Prettyprint =
-  Netir.Prettyprint.MkPrettify (Netir.Ast.MkAST (Metainfo.Meta.PosInfo))
+  Netir.Prettyprint.MkPrettify
+    (Ast.MkAST (Metainfo.Meta.PosInfo) (Netir.Addresses.Dummy))
 (* Todo: ensure this is the correct module structure *)
 
 module Ocamlgen = struct end

@@ -1,10 +1,10 @@
 (executable
  (name dotvisual)
- (libraries netir metainfo))
+ (libraries ast netir metainfo))
 
 (executable
  (name dotspecialchar)
- (libraries netir metainfo))
+ (libraries ast netir metainfo))
 
 (cram
  (deps %{exe:dotvisual.exe} %{exe:dotspecialchar.exe}))

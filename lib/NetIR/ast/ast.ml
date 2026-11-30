@@ -1,6 +1,29 @@
+(** The address of an emulated location, which differs across backends. For
+    instance, the dummy backend needs none, while the HTTP backend needs a host
+    and port. *)
+module type Address = sig
+  type 'm t
+  (** An address, with metadata of type ['m] *)
+
+  val of_literal : ('m * string) option -> ('m t, string) result
+  (** Builds an address from the string literal that may follow the location's
+      name, or says what's wrong with it *)
+
+  val to_literal : 'm t -> ('m * string) option
+  (** The string literal the address was built from, if any *)
+
+  val map : ('a -> 'b) -> 'a t -> 'b t
+  (** Changes the address's metadata *)
+end
+
 module type AST = sig
   type m
   type name = m * string
+
+  module Address : Address
+
+  type address = m Address.t
+  (** The backend-specific address of an emulated location *)
 
   type typ =
     | VarTy of m * name
@@ -71,7 +94,8 @@ module type AST = sig
     | AmI of m * expr
 
   type decl =
-    | EmulatedLocDecl of m * name
+    | EmulatedLocDecl of m * name * address
+      (* An emulated location with the given name and address *)
     | TypeDecl of m * name * typ (* Declares the type of a program binding *)
     | TypeAliasDecl of m * name * typ
     | DefnDecl of m * name * pattern list * expr
@@ -81,9 +105,13 @@ module type AST = sig
   type program = decl list
 end
 
-module MkAST (M : Metainfo.Meta.Metainfo) = struct
+module MkAST (M : Metainfo.Meta.Metainfo) (A : Address) = struct
   type m = M.t
   type name = M.t * string
+
+  module Address = A
+
+  type address = m A.t
 
   type typ =
     | VarTy of M.t * name
@@ -154,7 +182,7 @@ module MkAST (M : Metainfo.Meta.Metainfo) = struct
     | AmI of m * expr
 
   type decl =
-    | EmulatedLocDecl of m * name
+    | EmulatedLocDecl of m * name * address
     | TypeDecl of M.t * name * typ
     | TypeAliasDecl of M.t * name * typ
     | DefnDecl of M.t * name * pattern list * expr
@@ -163,5 +191,3 @@ module MkAST (M : Metainfo.Meta.Metainfo) = struct
 
   type program = decl list
 end
-
-module PosInfo_AST = MkAST (Metainfo.Meta.PosInfo)

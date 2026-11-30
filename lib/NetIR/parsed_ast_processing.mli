@@ -1,1 +1,3 @@
-val process_parsed_ast : Ast.PosInfo_AST.decl list -> Ast.PosInfo_AST.decl list
+module Make : functor (M : Ast.AST) -> sig
+  val process_parsed_ast : M.decl list -> M.decl list
+end

@@ -1,5 +1,9 @@
+%parameter <A : Ast.Address>
+
 %{
-    open Ast.PosInfo_AST
+    module AST = Ast.MkAST (Metainfo.Meta.PosInfo) (A)
+    open AST
+
     let mkpos (s : Lexing.position) (e : Lexing.position) : Metainfo.Meta.PosInfo.t =
         {
         filename = s.pos_fname;
@@ -8,30 +12,7 @@
         }
 %}
 
-(* Type literals *)
-%token UNITTY INTTY FLOATTY CHARTY STRINGTY BOOLTY ARROW LOCTY
-
-(*Unop*)
-%token MINUS NOT
-
-(*Binop*)
-%token PLUS TIMES DIV AND OR EQ NEQ LT LEQ GT GEQ
-
-(*Expr*)
-%token <int> INTLIT
-%token <float> FLOATLIT
-%token <char> CHARLIT
-%token <string> ID
-%token <string> STRINGLIT LOCLIT
-%token TRUELIT FALSELIT MATCH WITH END UNITLIT
-%token SEND RECV CHOOSE CHOICE AMI TO FROM FOR
-%token TYPEDECL COLON WALRUS IMPORT BAR
-%token EMULATEDLOCDECL DOUBLEARROW
-%token WILDCARD LPAREN RPAREN LBRACK RBRACK 
-%token LBRACE RBRACE FUN ALLOW DATA COMMA SEMICOLON
-%token EOF
-
-%start <Ast.PosInfo_AST.program> program
+%start <Ast.MkAST(Metainfo.Meta.PosInfo)(A).program> program
 %%
 
     program:
@@ -42,6 +23,9 @@
 
     loclit:
     | s=LOCLIT {(mkpos $startpos $endpos, s)}
+
+    strlit:
+    | s=STRINGLIT {(mkpos $startpos $endpos, s)}
 
     lab:
     | LBRACK s=loclit RBRACK    { Label s }
@@ -123,7 +107,17 @@
     | s=id                      {Var (mkpos $startpos $endpos, s)}
 
     decl:
-    | EMULATEDLOCDECL s=id                          {EmulatedLocDecl (mkpos $startpos $endpos, s)}
+    | EMULATEDLOCDECL s=id a=option(strlit)
+        {
+            let pos = mkpos $startpos $endpos in
+            match A.of_literal a with
+            (* Qualified: Menhir's own [exception Error] hides [Result.Error] here *)
+            | Result.Ok address -> EmulatedLocDecl (pos, s, address)
+            | Result.Error reason ->
+                (* Point at the literal if there's one, or else at the whole declaration *)
+                let error_pos = match a with Some (apos, _) -> apos | None -> pos in
+                failwith (Metainfo.Meta.PosInfo.string_of_mi error_pos ^ " " ^ reason)
+        }
     | s=id COLON t=typ                              {TypeDecl (mkpos $startpos $endpos, s, t)}
     | TYPEDECL s=id WALRUS t=typ                    {TypeAliasDecl (mkpos $startpos $endpos, s, t)}
     | s=id l=list(pattern) WALRUS e=expr SEMICOLON  {DefnDecl (mkpos $startpos $endpos, s, l, e)}

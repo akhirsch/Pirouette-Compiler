@@ -30,6 +30,15 @@
    (and
     (= 0.35.0)
     :build))
+  (cohttp
+   (>= 6.0.0))
+  (cohttp-lwt-unix
+   (>= 6.0.0))
+  (http
+   (>= 6.0.0))
+  lwt
+  stdio
+  uri
   (bisect_ppx :with-test)
   (ounit2 :with-test)
   (ocamlformat

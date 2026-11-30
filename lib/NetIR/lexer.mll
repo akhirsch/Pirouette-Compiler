@@ -1,6 +1,6 @@
 {
 open Lexing
-open Parser
+open Tokens
 
 exception SyntaxError of string
 
@@ -62,8 +62,18 @@ rule read =
   | "]" { RBRACK}
   | "}"  { RBRACE }
   | "|" { BAR }
-  | "'" { read_char lexbuf }
-  | '"' { read_string (Buffer.create 16) lexbuf }
+  (* Lex char/string literals.
+     Note: Sub-rules overwrite `lex_start_p`, so we restore it to the opening quote.
+     Otherwise, the token would start at the character (for char literals) or
+     the closing quote (for string literals). *)
+  | "'" { let start = lexbuf.lex_start_p in
+          let token = read_char lexbuf in
+          lexbuf.lex_start_p <- start;
+          token }
+  | '"' { let start = lexbuf.lex_start_p in
+          let token = read_string (Buffer.create 16) lexbuf in
+          lexbuf.lex_start_p <- start;
+          token }
   | ":=" { WALRUS }
   | ":" { COLON }
   | ";" { SEMICOLON }

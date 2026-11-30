@@ -1,7 +1,11 @@
 open OUnit2
 module Meta = Metainfo.Meta.PosInfo
-module AST = Netir.Ast.MkAST (Meta)
-module DotAST = Netir.Dot_ast.MkDotAST (Meta)
+
+(* Most tests don't declare locations, so any backend's addresses will do *)
+module AST = Ast.MkAST (Meta) (Netir.Addresses.Dummy)
+module DotAST = Netir.Dot_ast.MkDotAST (Meta) (Netir.Addresses.Dummy)
+module Http_AST = Ast.MkAST (Meta) (Netir.Addresses.Http)
+module Http_DotAST = Netir.Dot_ast.MkDotAST (Meta) (Netir.Addresses.Http)
 open AST
 open Meta
 
@@ -812,17 +816,40 @@ let expr_suite =
 
 (* ----- Decl Tests ----- *)
 
+(* Without an address, there's no address node *)
 let expected_locdecl =
-  "n0 [label=\"EmulatedLocDecl [test.ml: 1:15--1:16]\"];\n\
+  "n0 [label=\"EmulatedLocDecl [test.ml: 1:0--1:22]\"];\n\
    n0 -> n1;\n\
-   n1 [label=\"Name test [test.ml: 2:20--2:50]\"];\n"
+   n1 [label=\"Name test [test.ml: 1:18--1:22]\"];\n"
 
 let test_locdecl =
   DotAST.node_counter := 0;
-  let pos = { filename = "test.ml"; start = (1, 15); stop = (1, 16) } in
-  let pos2 = { filename = "test.ml"; start = (2, 20); stop = (2, 50) } in
-  let expr = EmulatedLocDecl (pos, (pos2, "test")) in
+  (* Positions as if parsed from:
+     emulated location test *)
+  let pos = { filename = "test.ml"; start = (1, 0); stop = (1, 22) } in
+  let pos2 = { filename = "test.ml"; start = (1, 18); stop = (1, 22) } in
+  let expr = EmulatedLocDecl (pos, (pos2, "test"), ()) in
   let out, _ = DotAST.dot_decl Meta.string_of_mi expr in
+  out
+
+let expected_http_locdecl =
+  "n0 [label=\"EmulatedLocDecl [test.ml: 1:0--1:48]\"];\n\
+   n0 -> n1;\n\
+   n0 -> n2;\n\
+   n1 [label=\"Name test [test.ml: 1:18--1:22]\"];\n\
+   n2 [label=\"Address http://192.168.1.1:8000 [test.ml: 1:23--1:48]\"];\n"
+
+let test_http_locdecl =
+  Http_DotAST.node_counter := 0;
+  (* Positions as if parsed from:
+     emulated location test "http://192.168.1.1:8000" *)
+  let pos = { filename = "test.ml"; start = (1, 0); stop = (1, 48) } in
+  let pos2 = { filename = "test.ml"; start = (1, 18); stop = (1, 22) } in
+  let pos3 = { filename = "test.ml"; start = (1, 23); stop = (1, 48) } in
+  let expr =
+    Http_AST.EmulatedLocDecl (pos, (pos2, "test"), (pos3, "192.168.1.1", 8000))
+  in
+  let out, _ = Http_DotAST.dot_decl Meta.string_of_mi expr in
   out
 
 let expected_decl =
@@ -926,6 +953,7 @@ let test_variantdecl =
 let decl_suite =
   [
     "locdecl" >:: test_eq_string expected_locdecl test_locdecl;
+    "http locdecl" >:: test_eq_string expected_http_locdecl test_http_locdecl;
     "decl" >:: test_eq_string expected_decl test_decl;
     "aliasdecl" >:: test_eq_string expected_aliasdecl test_aliasdecl;
     "defndecl" >:: test_eq_string expected_defndecl test_defndecl;
