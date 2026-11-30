@@ -10,7 +10,7 @@
   (pps ppxlib.metaquot)))
 
 ; Runtime for the HTTP backend, linked into generated programs. Kept separate
-; because loading it parses the command line and starts a server.
+; so the compiler doesn't depend on cohttp and lwt.
 (library
  (name http_backend)
  (public_name pirc.http_backend)

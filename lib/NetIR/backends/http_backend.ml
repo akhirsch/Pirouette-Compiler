@@ -92,24 +92,12 @@ type state = {
 (* Errors                                                                    *)
 (*---------------------------------------------------------------------------*)
 
-type participant_parse_error = NoDebugName | InvalidHostname
-
-let participant_error_to_string = function
-  | NoDebugName -> "debug name -- expected <debug name>=<hostname>"
-  | InvalidHostname -> "hostname"
-
 type init_error =
-  | LessThanTwoArgs
-  | InvalidParticipant of participant_parse_error * string
+  | SelfNotDeclared of string  (** `self` isn't among the given locations *)
 
 let init_error_to_string = function
-  | LessThanTwoArgs ->
-      "Expected at least 2 arguments: <self_name>=<self_hostname> \
-       <participant1_name>=<participant1_hostname> ..."
-  | InvalidParticipant (parse_error, raw_participant) ->
-      Printf.sprintf "Invalid participant %s: '%s'"
-        (participant_error_to_string parse_error)
-        raw_participant
+  | SelfNotDeclared self ->
+      Printf.sprintf "'%s' isn't among the declared locations" self
 
 type client_error =
   | MethodNotPost  (** We only allow POST for send/choose *)
@@ -153,78 +141,45 @@ let http_post_error_to_string = function
 (* Initialization                                                            *)
 (*---------------------------------------------------------------------------*)
 
-(** Parse participants from command-line args *)
-let create_state () : (state, init_error) result =
-  (* Parse an individual participant string *)
-  let parse_participant (str : string) : (participant, init_error) result =
-    (* Get debug name and hostname *)
-    let* name, raw_hostname =
-      String.index_opt str '='
-      |> Option.map (fun i ->
-          ( String.sub str 0 i,
-            String.sub str (i + 1) (String.length str - i - 1) ))
-      |> Option.to_result ~none:(InvalidParticipant (NoDebugName, str))
-    in
-    (* Parse and ensure host is given *)
-    let full_hostname = Uri.of_string raw_hostname in
-    let* host =
-      Uri.host full_hostname
-      |> Option.to_result ~none:(InvalidParticipant (InvalidHostname, str))
-    in
-    (* Strip hostname, keeping only the scheme, host and port (if given) *)
-    let hostname =
-      Uri.make ~scheme:"http" ~host ?port:(Uri.port full_hostname) ()
-    in
-    Result.Ok { name; hostname }
+type location = { name : string; host : string; port : int }
+(** An emulated location as declared in the choreography: its name and the host
+    and port it listens on. *)
+
+(** Builds the state for participant `self` out of every declared location *)
+let create_state ~(self : string) (locations : location list) :
+    (state, init_error) result =
+  (* Convert a declared location into a participant *)
+  let to_participant ({ name; host; port } : location) : participant =
+    { name; hostname = Uri.make ~scheme:"http" ~host ~port () }
   in
-  (* Parse each participant, or return failure *)
-  let* participants : participant list =
-    (* Drop program name (first arg), and then parse each participant. *)
-    Sys.argv |> Array.to_list |> List.tl
-    |> List.fold_left
-         (fun acc (raw_participant : string) ->
-           (* Parse new participant if previous ones succeeded *)
-           let* prev_list = acc in
-           let* participant = parse_participant raw_participant in
-           Result.Ok (prev_list @ [ participant ]))
-         (Result.Ok [])
-  in
-  (* Decompose participants into `self` and our peers *)
+  (* Decompose locations into `self` and our peers *)
   let* self, peers =
-    match participants with
-    | [] | [ _ ] -> Result.Error LessThanTwoArgs
-    | first :: rest -> Result.Ok (first, rest)
+    match List.partition (fun location -> location.name = self) locations with
+    | me :: _, peers -> Result.Ok (to_participant me, peers)
+    | [], _ -> Result.Error (SelfNotDeclared self)
   in
   (* Create map from name -> peer *)
   let name_to_peer : peer StringMap.t =
     peers |> List.to_seq
-    |> Seq.map (fun (p : participant) ->
-        ( p.name,
-          { hostname = p.hostname; message_channel = Lwt_mvar.create_empty () }
-        ))
+    |> Seq.map (fun location ->
+        ( location.name,
+          {
+            hostname = (to_participant location).hostname;
+            message_channel = Lwt_mvar.create_empty ();
+          } ))
     |> StringMap.of_seq
   in
-  (* We will add to messages with the server *)
-  let state = { self; name_to_peer } in
-  Result.Ok state
+  Result.Ok { self; name_to_peer }
 
 (** The global state containing our identity & peer information, and used to
-    track HTTP requests *)
-let _app_state =
-  (* Get state, or trap *)
-  match create_state () with
-  | Ok state -> state
-  | Error err ->
-      failwith ("HTTP Backend init failed: " ^ init_error_to_string err)
+    track HTTP requests. Set once by `init`. *)
+let _app_state_ref : state option ref = ref None
 
-(** Get the participant with the given destination name *)
-let get_participant (destination : string) : participant =
-  let peer =
-    match StringMap.find_opt destination _app_state.name_to_peer with
-    | Some peer -> peer
-    | None -> failwith ("HTTP backend hasn't registered '" ^ destination ^ "'")
-  in
-  { name = destination; hostname = peer.hostname }
+(** Gets the global state, or traps if `init` hasn't been called *)
+let app_state () : state =
+  match !_app_state_ref with
+  | Some state -> state
+  | None -> failwith "HTTP Backend used before `init`"
 
 (*---------------------------------------------------------------------------*)
 (* HTTP Get/Post                                                         *)
@@ -282,7 +237,7 @@ let start_server () : unit Lwt.t =
     in
     (* Check peer exists and hasn't double-messaged *)
     let**? channel =
-      match StringMap.find_opt raw_peer_name _app_state.name_to_peer with
+      match StringMap.find_opt raw_peer_name (app_state ()).name_to_peer with
       (* Check `is_empty` doesn't cause race conditions because
          we're the only thread who can put new data in the channel. *)
       | Some { message_channel; _ } when Lwt_mvar.is_empty message_channel ->
@@ -314,8 +269,8 @@ let start_server () : unit Lwt.t =
       ~body:Cohttp_lwt.Body.empty ()
   in
   let server = Cohttp_lwt_unix.Server.make ~callback () in
-  (* Get port (default is 8000) *)
-  let port = Uri.port _app_state.self.hostname |> Option.value ~default:8000 in
+  (* Get port (`init` always gives one) *)
+  let port = Uri.port (app_state ()).self.hostname |> Option.get in
   (* Start server *)
   Cohttp_lwt_unix.Server.create ~mode:(`TCP (`Port port)) server
 
@@ -324,7 +279,7 @@ let _get_message_impl (type a) (message_type : message_type)
     (peer_name : string) : (a, http_get_error) Lwt_result.t =
   (* Get peer *)
   let**? peer =
-    StringMap.find_opt peer_name _app_state.name_to_peer
+    StringMap.find_opt peer_name (app_state ()).name_to_peer
     |> Option.to_result ~none:InvalidSourcePeer
     |> Lwt_result.lift
   in
@@ -365,9 +320,11 @@ let get_message (type a) (message_type : message_type) (peer_name : string) : a
 let _post_message_impl (message_type : message_type) (peer_name : string)
     (message : string) : (unit, http_post_error) Lwt_result.t =
   let body = Cohttp_lwt.Body.of_string message in
-  let headers = Http.Header.init_with "X-Pirouette-From" _app_state.self.name in
+  let headers =
+    Http.Header.init_with "X-Pirouette-From" (app_state ()).self.name
+  in
   let**? peer =
-    StringMap.find_opt peer_name _app_state.name_to_peer
+    StringMap.find_opt peer_name (app_state ()).name_to_peer
     |> Option.to_result ~none:InvalidDestPeer
     |> Lwt_result.lift
   in
@@ -395,11 +352,22 @@ let post_message (message_type : message_type) (peer_name : string)
       failwith
         ("HTTP Backend couldn't post message: " ^ http_post_error_to_string err)
 
-(* Start the server
+(** Sets up participant `self` among the declared `locations` and starts its
+    server. Generated programs call this once, before any other primitive.
 
-   Note: `Lwt.async` explicitly throws upon failure. For example, if the port is
-   already taken, we immediately die. *)
-let () =
+    Note: `Lwt.async` explicitly throws upon failure. For example, if the port
+    is already taken, we immediately die. *)
+let init ~(self : string) (locations : location list) : unit =
+  (* Construct state *)
+  let state = create_state ~self locations in
+  (* Assign state if not already initialized and no errors occured *)
+  (_app_state_ref :=
+     match (!_app_state_ref, state) with
+     | None, Ok state -> Some state
+     | Some _, _ -> failwith "HTTP Backend init failed: already initialized"
+     | _, Result.Error err ->
+         failwith ("HTTP Backend init failed: " ^ init_error_to_string err));
+  (* Start the server *)
   Lwt.async (fun () ->
       Lwt.catch start_server (fun exn ->
           failwith
@@ -411,7 +379,7 @@ let () =
 (*---------------------------------------------------------------------------*)
 
 (** Checks if this participant has label `e` *)
-let am_i e = _app_state.self.name = e
+let am_i e = (app_state ()).self.name = e
 
 (** Send [value] to [destination] and block until the peer calls `recv` on said
     value.
