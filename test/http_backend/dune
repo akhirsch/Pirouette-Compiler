@@ -4,7 +4,7 @@
 (executables
  (names send_participant choose_participant)
  (modules send_participant choose_participant ring)
- (libraries backend))
+ (libraries http_backend))
 
 ; Note: Test cases must run sequentially (`-runner sequential`).
 ; That's because each test must ensure the free ports it finds are actually

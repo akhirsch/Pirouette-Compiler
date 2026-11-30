@@ -8,7 +8,7 @@
    `send`/`recv`.
   *)
 
-module Backend = Backend.Http_backend
+module Backend = Http_backend
 
 let chosen_label = "go"
 
