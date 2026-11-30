@@ -220,10 +220,10 @@ let suite =
         \  | Pir_bob \n\
          let pir_me = Pir_alice\n\
          let () =\n\
-        \  Http_runtime.init ~self:\"alice\"\n\
-        \    [{ Http_runtime.name = \"alice\"; host = \"localhost\"; port = \
-         8000 };\n\
-        \    { Http_runtime.name = \"bob\"; host = \"127.0.0.1\"; port = 8001 \
+        \  Http_runtime.init\n\
+        \    ~self:{ Http_runtime.name = \"alice\"; host = \"localhost\"; port \
+         = 8000 }\n\
+        \    [{ Http_runtime.name = \"bob\"; host = \"127.0.0.1\"; port = 8001 \
          }]\n\
          let x = Http_runtime.send \"bob\" 3"
         (Ppxlib.Pprintast.string_of_structure

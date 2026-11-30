@@ -18,9 +18,9 @@ Init starts the runtime with every declared location:
 ```ocaml
 # print_endline (Pprintast.string_of_structure (Backend.Http_backend.init "Bob" [ ("Alice", ((), "localhost", 8000)); ("Bob", ((), "localhost", 8001)) ]));;
 let () =
-  Http_runtime.init ~self:"Bob"
-    [{ Http_runtime.name = "Alice"; host = "localhost"; port = 8000 };
-    { Http_runtime.name = "Bob"; host = "localhost"; port = 8001 }]
+  Http_runtime.init
+    ~self:{ Http_runtime.name = "Bob"; host = "localhost"; port = 8001 }
+    [{ Http_runtime.name = "Alice"; host = "localhost"; port = 8000 }]
 - : unit = ()
 ```
 
