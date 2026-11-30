@@ -102,3 +102,10 @@
  (modules labeltest)
  (libraries ppxlib pirc.netir pirc.eio_domains_backend)
  (preprocess (pps ppxlib.metaquot)))
+
+ ; Unexpected label error reporting test
+(executable
+ (name labelerrortest)
+ (modules labelerrortest)
+ (libraries ppxlib pirc.netir pirc.eio_domains_backend)
+ (preprocess (pps ppxlib.metaquot)))
