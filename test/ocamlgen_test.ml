@@ -4,12 +4,14 @@ open OUnit2
 module G =
   Netir.Ocamlgen.MkOcamlGen
     (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Dummy))
+    (Backend.Dummybackend)
 
 module N = Netir.Nometa.Make (Netir.Addresses.Dummy)
 
 module Http_G =
   Netir.Ocamlgen.MkOcamlGen
     (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Http))
+    (Backend.Http_codegen)
 
 module Http_N = Netir.Nometa.Make (Netir.Addresses.Http)
 open N
@@ -210,6 +212,28 @@ let suite =
     "one_decl_prog"
     >:: test_program "type nonrec foo = 'bar" "alice"
           [ typealiasdecl "foo" (varty "bar") ];
+    ( "http_prog_inits_backend" >:: fun _ ->
+      assert_equal
+        ~printer:(fun s -> "\n>>>\n" ^ s ^ "\n<<<\n")
+        "type pir_emulated_location =\n\
+        \  | Pir_alice \n\
+        \  | Pir_bob \n\
+         let pir_me = Pir_alice\n\
+         let () =\n\
+        \  Http_backend.init ~self:\"alice\"\n\
+        \    [{ Http_backend.name = \"alice\"; host = \"localhost\"; port = \
+         8000 };\n\
+        \    { Http_backend.name = \"bob\"; host = \"127.0.0.1\"; port = 8001 \
+         }]\n\
+         let x = Http_backend.send \"bob\" 3"
+        (Ppxlib.Pprintast.string_of_structure
+           (Http_G.program_gen "alice"
+              [
+                Http_N.emlocdecl "alice" ((), "localhost", 8000);
+                Http_N.emlocdecl "bob" ((), "127.0.0.1", 8001);
+                Http_N.defndecl "x" []
+                  (Http_N.send (Http_N.intlit 3) "bob");
+              ])) );
     "two_decl_prog"
     >:: test_program "type nonrec foo = 'bar\ntype color = |" "alice"
           [ typealiasdecl "foo" (varty "bar"); variantdecl "color" [] ];
