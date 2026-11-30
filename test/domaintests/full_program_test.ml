@@ -37,10 +37,10 @@ let bob_prog =
 (* Combine the shared runtime, generated location modules,
    and entry point into one complete OCaml AST. *)
 let generated =
-  Eio_domains_backend.runtime
-  @ Gen.program_gen "Alice" alice_prog
-  @ Gen.program_gen "Bob" bob_prog
-  @ Eio_domains_backend.entry_point [ "Alice"; "Bob" ]
+  Gen.program_gen [
+    ("Alice", alice_prog);
+    ("Bob", bob_prog);
+  ]
 
 (* Print the complete generated program for manual inspection. *)
 let () =

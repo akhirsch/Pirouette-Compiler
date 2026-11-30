@@ -375,6 +375,6 @@ module MkOcamlGen (Net : NetAST) = struct
   let program_gen (participants : (string * Net.program) list) : structure
       =
     Eio_domains_backend.runtime
-    @ List.concat_map (fun (name, prog) -> program_gen name prog) participants
+    @ List.concat_map (fun (name, prog) -> participant_gen name prog) participants
     @ Eio_domains_backend.entry_point (List.map fst participants)
 end

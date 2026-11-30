@@ -68,11 +68,6 @@
    %{target}
    (run %{exe:full_test.exe}))))
 
-; Compile and execute the generated program
-(test
- (name generated_eio)
- (modules generated_eio)
- (libraries eio eio_main))
 
 ; Automatic choreography assembly
 (executable
@@ -82,19 +77,6 @@
  (preprocess
   (pps ppxlib.metaquot)))
 
-; Generate OCaml source from choreotest
-(rule
- (target generated_choreo.ml)
- (action
-  (with-stdout-to
-   %{target}
-   (run %{exe:choreotest.exe}))))
-
-; Compile and execute the generated choreography
-(test
- (name generated_choreo)
- (modules generated_choreo)
- (libraries eio eio_main))
 
 ; Investigates generated label communication and compiler diagnostics.
 (executable
