@@ -367,14 +367,29 @@ module MkOcamlGen (Net : NetAST) = struct
     (* Wrap this location's code in its own module. *)
     Eio_domains_backend.wrap_location me header defns
 
-  (* Generate the complete OCaml AST for all participants *)
-  (* take in an association list of process name and net IR function then for each of those
+  (* program_gen: Takes an association list of participant names and their NetIR
+   programs, supplied by the upstream compiler.
+
+   Uses a fold to generate and combine the OCaml AST for each
+   participant. The shared runtime and entry point are then added
+   to produce the complete OCaml program.
+
+   The generated entry point calls Pir_runtime.run, which spawns
+   a separate domain for each participant. *)
+  let program_gen (participants : (string * Net.program) list) : structure =
+    let programs =
+      (* The fold is responsible for accumulating all the generated participant modules *)
+      List.fold_left
+        (fun acc (name, prog) -> acc @ participant_gen name prog)
+        [] participants
+    in
+
+    let locations = List.map fst participants in
+
+    Eio_domains_backend.runtime @ programs
+    @ Eio_domains_backend.entry_point locations
+end
+(* take in an association list of process name and net IR function then for each of those
   call to generate the nodes thread program and then generate a thread that spawns 
   we need to assume that we are getting from the command like a Net IR for each participant 
   can do this with a fold *)
-  let program_gen (participants : (string * Net.program) list) : structure
-      =
-    Eio_domains_backend.runtime
-    @ List.concat_map (fun (name, prog) -> participant_gen name prog) participants
-    @ Eio_domains_backend.entry_point (List.map fst participants)
-end

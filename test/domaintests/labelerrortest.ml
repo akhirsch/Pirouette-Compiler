@@ -70,7 +70,6 @@ open Ppxlib
 
 module A = Netir.Nometa
 module Gen = Netir.Eiogen.MkOcamlGen (A)
-
 open A
 
 (* Alice intentionally sends an unexpected label to Bob. *)
@@ -78,8 +77,7 @@ let alice_prog =
   [
     emlocdecl "Alice";
     emlocdecl "Bob";
-    defndecl "_send_label" []
-      (choosefor "Bob" (mklab "stop"));
+    defndecl "_send_label" [] (choosefor "Bob" (mklab "stop"));
   ]
 
 (* Bob only expects the label "continue", receiving "stop"
@@ -89,19 +87,11 @@ let bob_prog =
     emlocdecl "Alice";
     emlocdecl "Bob";
     defndecl "_receive_label" []
-      (allowchoice "Alice"
-         [
-           (mklab "continue", unitlit);
-         ]);
+      (allowchoice "Alice" [ (mklab "continue", unitlit) ]);
   ]
 
 (* Generate the complete program with both participants. *)
-let generated =
-  Gen.program_gen
-    [
-      ("Alice", alice_prog);
-      ("Bob", bob_prog);
-    ]
+let generated = Gen.program_gen [ ("Alice", alice_prog); ("Bob", bob_prog) ]
 
 (* Print the generated OCaml code to the terminal. *)
 let () =

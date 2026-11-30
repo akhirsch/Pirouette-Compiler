@@ -8,7 +8,10 @@
    This test verifies code generation, not compilation or
    runtime execution
 
-to run this test: dune exec ./test/domaintests/full_program_test.exe 
+to run this test: 
+1. dune exec ./test/domaintests/full_program_test.exe > ./test/domaintests/generated_eio.ml
+2. ocamlfind ocamlopt -thread -package eio,eio_main -linkpkg ./test/domaintests/generated_eio.ml -o ./test/domaintests/generated_eio.exe
+3. ./test/domaintests/generated_eio.exe
 
 NOTE: we are manually supplying each participant's NetIR program
       We are verifying complete program generation from NetIR.    *)
@@ -36,11 +39,7 @@ let bob_prog =
 
 (* Combine the shared runtime, generated location modules,
    and entry point into one complete OCaml AST. *)
-let generated =
-  Gen.program_gen [
-    ("Alice", alice_prog);
-    ("Bob", bob_prog);
-  ]
+let generated = Gen.program_gen [ ("Alice", alice_prog); ("Bob", bob_prog) ]
 
 (* Print the complete generated program for manual inspection. *)
 let () =

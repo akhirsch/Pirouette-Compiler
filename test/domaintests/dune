@@ -1,10 +1,12 @@
 ; Standalone runtime tests
+
 (executables
  (names domain_test pir_runtime)
  (modules domain_test pir_runtime)
  (libraries eio eio_main))
 
 ; Runtime generation test
+
 (executable
  (name runtime_gen_test)
  (modules runtime_gen_test)
@@ -13,6 +15,7 @@
   (pps ppxlib.metaquot)))
 
 ; Communication generation test
+
 (executable
  (name commtest1)
  (modules commtest1)
@@ -21,6 +24,7 @@
   (pps ppxlib.metaquot)))
 
 ; Location wrapping test
+
 (executable
  (name wrap_locationtest)
  (modules wrap_locationtest)
@@ -29,6 +33,7 @@
   (pps ppxlib.metaquot)))
 
 ; Individual participant generation test
+
 (executable
  (name program_gentest)
  (modules program_gentest)
@@ -37,6 +42,7 @@
   (pps ppxlib.metaquot)))
 
 ; Entry point generation test
+
 (executable
  (name entrypoint_test)
  (modules entrypoint_test)
@@ -45,6 +51,7 @@
   (pps ppxlib.metaquot)))
 
 ; Full program generation test
+
 (executable
  (name full_program_test)
  (modules full_program_test)
@@ -53,6 +60,7 @@
   (pps ppxlib.metaquot)))
 
 ; Manual assembly of the complete OCaml AST
+
 (executable
  (name full_test)
  (modules full_test)
@@ -60,16 +68,8 @@
  (preprocess
   (pps ppxlib.metaquot)))
 
-; Generate OCaml source from full_test
-(rule
- (target generated_eio.ml)
- (action
-  (with-stdout-to
-   %{target}
-   (run %{exe:full_test.exe}))))
-
-
 ; Automatic choreography assembly
+
 (executable
  (name choreotest)
  (modules choreotest)
@@ -77,17 +77,25 @@
  (preprocess
   (pps ppxlib.metaquot)))
 
-
 ; Investigates generated label communication and compiler diagnostics.
+
 (executable
  (name labeltest)
  (modules labeltest)
  (libraries ppxlib pirc.netir pirc.eio_domains_backend)
- (preprocess (pps ppxlib.metaquot)))
+ (preprocess
+  (pps ppxlib.metaquot)))
 
- ; Unexpected label error reporting test
+; Unexpected label error reporting test
+
 (executable
  (name labelerrortest)
  (modules labelerrortest)
  (libraries ppxlib pirc.netir pirc.eio_domains_backend)
- (preprocess (pps ppxlib.metaquot)))
+ (preprocess
+  (pps ppxlib.metaquot)))
+
+(executable
+ (name pingpong)
+ (modules pingpong)
+ (libraries ppxlib pirc.netir))

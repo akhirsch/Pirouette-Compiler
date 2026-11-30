@@ -1,0 +1,6 @@
+emulated location Alice
+emulated location Bob
+
+ping := recv int from Alice;
+pong := ping + 1;
+sent := send pong to Alice;

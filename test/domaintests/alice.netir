@@ -1,0 +1,13 @@
+emulated location Alice
+emulated location Bob
+
+ping := 42;
+sent := send ping to Bob;
+pong := recv int from Bob;
+
+correct := match pong == (ping + 1) with
+  | true := 1
+  | false := 0
+end;
+
+verified := 1 / correct;

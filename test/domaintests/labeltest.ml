@@ -86,8 +86,7 @@ let alice_prog =
   [
     emlocdecl "Alice";
     emlocdecl "Bob";
-    defndecl "_send_label" []
-      (choosefor "Bob" (mklab "continue"));
+    defndecl "_send_label" [] (choosefor "Bob" (mklab "continue"));
   ]
 
 let bob_prog =
@@ -95,15 +94,10 @@ let bob_prog =
     emlocdecl "Alice";
     emlocdecl "Bob";
     defndecl "_receive_label" []
-      (allowchoice "Alice"
-         [
-           (mklab "continue", unitlit);
-         ]);
+      (allowchoice "Alice" [ (mklab "continue", unitlit) ]);
   ]
 
-let generated =
-  Gen.program_gen
-    [ ("Alice", alice_prog); ("Bob", bob_prog) ]
+let generated = Gen.program_gen [ ("Alice", alice_prog); ("Bob", bob_prog) ]
 
 let () =
   Pprintast.structure Format.std_formatter generated;
