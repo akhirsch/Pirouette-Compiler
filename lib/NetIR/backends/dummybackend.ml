@@ -23,6 +23,13 @@ let package_constructor id =
    so the log knows who is talking *)
 let who_i_am name = [%stri let pir_me = [%e package_constructor name]]
 
+(* ---- setup ---- *)
+(* Locations take no address and nothing gets sent, so there's nothing to set
+   up *)
+type 'm address = unit
+
+let init _me _locations = []
+
 (* ---- log helper ---- *)
 (* print to stdout instead of a file
    cram captures this directly so no log files to clean up *)
