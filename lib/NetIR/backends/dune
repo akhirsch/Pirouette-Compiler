@@ -1,8 +1,20 @@
+; Code generation for each backend, used by the compiler
 (library
  (name backend)
  (public_name pirc.backend)
- (libraries cohttp cohttp-lwt-unix lwt lwt.unix unix uri ppxlib)
+ (modules dummybackend)
+ (libraries ppxlib)
  (instrumentation
   (backend bisect_ppx))
  (preprocess
   (pps ppxlib.metaquot)))
+
+; Runtime for the HTTP backend, linked into generated programs. Kept separate
+; because loading it parses the command line and starts a server.
+(library
+ (name http_backend)
+ (public_name pirc.http_backend)
+ (modules http_backend)
+ (libraries cohttp cohttp-lwt-unix lwt lwt.unix unix uri)
+ (instrumentation
+  (backend bisect_ppx)))
