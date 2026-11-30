@@ -1,0 +1,6 @@
+_build
+_coverage
+.git
+.idea
+.vscode
+pirc.opam
