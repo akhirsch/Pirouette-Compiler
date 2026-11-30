@@ -12,7 +12,7 @@ type position = {
 }
 
 (** Parses a runner argument of the form `<name>=http://<host>:<port>` *)
-let parse_location (arg : string) : Http_backend.location =
+let parse_location (arg : string) : Http_runtime.location =
   let i = String.index arg '=' in
   let uri =
     Uri.of_string (String.sub arg (i + 1) (String.length arg - i - 1))
@@ -37,14 +37,14 @@ let locate () : position =
   in
   (* Our name is first; the ring is everyone sorted *)
   let me = List.hd locations in
-  Http_backend.init ~self:me locations;
+  Http_runtime.init ~self:me locations;
   let ring =
     locations
-    (* |> List.map (fun (l : Http_backend.location) -> l.name) *)
+    (* |> List.map (fun (l : Http_runtime.location) -> l.name) *)
     |> List.sort
          (fun
-           (location_a : Http_backend.location)
-           (location_b : Http_backend.location)
+           (location_a : Http_runtime.location)
+           (location_b : Http_runtime.location)
          -> compare location_a.name location_b.name)
   in
   let count = List.length ring in

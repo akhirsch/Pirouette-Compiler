@@ -126,7 +126,7 @@ let run ~(executable : string) ~(count : int) : unit =
    the `choose_participant` choreography. *)
 let () =
   run_test_tt_main
-    ("http_backend"
+    ("http_runtime"
     >::: [
            ( "a token goes around a ring of 100" >:: fun _ ->
              run ~executable:"send_participant.exe" ~count:100 );

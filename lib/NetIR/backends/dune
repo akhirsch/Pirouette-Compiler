@@ -2,7 +2,7 @@
 (library
  (name backend)
  (public_name pirc.backend)
- (modules codegen dummybackend http_codegen)
+ (modules codegen dummybackend http_backend)
  (libraries ppxlib)
  (instrumentation
   (backend bisect_ppx))
@@ -12,9 +12,9 @@
 ; Runtime for the HTTP backend, linked into generated programs. Kept separate
 ; so the compiler doesn't depend on cohttp and lwt.
 (library
- (name http_backend)
- (public_name pirc.http_backend)
- (modules http_backend)
+ (name http_runtime)
+ (public_name pirc.http_runtime)
+ (modules http_runtime)
  (libraries cohttp cohttp-lwt-unix lwt lwt.unix unix uri)
  (instrumentation
   (backend bisect_ppx)))

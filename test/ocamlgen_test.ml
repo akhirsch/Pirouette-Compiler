@@ -11,7 +11,7 @@ module N = Netir.Nometa.Make (Netir.Addresses.Dummy)
 module Http_G =
   Netir.Ocamlgen.MkOcamlGen
     (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Http))
-    (Backend.Http_codegen)
+    (Backend.Http_backend)
 
 module Http_N = Netir.Nometa.Make (Netir.Addresses.Http)
 open N
@@ -220,12 +220,12 @@ let suite =
         \  | Pir_bob \n\
          let pir_me = Pir_alice\n\
          let () =\n\
-        \  Http_backend.init ~self:\"alice\"\n\
-        \    [{ Http_backend.name = \"alice\"; host = \"localhost\"; port = \
+        \  Http_runtime.init ~self:\"alice\"\n\
+        \    [{ Http_runtime.name = \"alice\"; host = \"localhost\"; port = \
          8000 };\n\
-        \    { Http_backend.name = \"bob\"; host = \"127.0.0.1\"; port = 8001 \
+        \    { Http_runtime.name = \"bob\"; host = \"127.0.0.1\"; port = 8001 \
          }]\n\
-         let x = Http_backend.send \"bob\" 3"
+         let x = Http_runtime.send \"bob\" 3"
         (Ppxlib.Pprintast.string_of_structure
            (Http_G.program_gen "alice"
               [
