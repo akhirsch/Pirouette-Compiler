@@ -161,6 +161,10 @@ let suite =
     >:: test_eq_string "data foo :=\n| bar : int -> float -> foo"
           (prettify_decl
              (variantdecl "foo" [ ("bar", [ intty; floatty ], varty "foo") ]));
+    "foreigndecl"
+    >:: test_eq_string "foreign print := print_endline : string -> unit"
+          (prettify_decl
+              (foreign_decl "print" "print_endline" (funty stringty unitty)));
     (* Program Tests *)
     "empty program" >:: test_eq_string "" (prettify_prog []);
     "one-decl program"
