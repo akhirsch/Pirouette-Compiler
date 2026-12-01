@@ -99,3 +99,8 @@
  (name pingpong)
  (modules pingpong)
  (libraries ppxlib pirc.netir))
+
+ (executable
+ (name sequencetest)
+ (modules sequencetest)
+ (libraries pirc.netir ppxlib))

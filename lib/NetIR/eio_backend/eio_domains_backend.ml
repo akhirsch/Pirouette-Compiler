@@ -72,11 +72,6 @@ let recv_label (me : string) (src : string) =
     Each backend will follow this structure of implementing the common functions
     above and handling library-specific functions inside of the runtime library.
 *)
-(** This is a module that gets prepended once to the top of the program so that
-    each backend function described above can actually perform communications.
-    Each backend will follow this structure of implementing the common functions
-    above and handling library-specific functions inside of the runtime library.
-*)
 let runtime =
   [
     [%stri
@@ -97,20 +92,14 @@ let runtime =
       module Pir_runtime : sig
         type channel_table
 
-        val send :
-          channel_table -> me:string -> dest:string -> 'a -> unit
+        val send : channel_table -> me:string -> dest:string -> 'a -> unit
 
         val send_label :
           channel_table -> me:string -> dest:string -> string -> unit
 
-        val recv :
-          channel_table -> me:string -> src:string -> 'a
-
-        val recv_label :
-          channel_table -> me:string -> src:string -> string
-
-        val run :
-          (string * (channel_table -> unit)) list -> unit
+        val recv : channel_table -> me:string -> src:string -> 'a
+        val recv_label : channel_table -> me:string -> src:string -> string
+        val run : (string * (channel_table -> unit)) list -> unit
       end = struct
         (* Here Obj.t could be explicit as a variant of all other types we allow in pirouette, but Obj.t allows any type to be used*)
         type msg = Value of Obj.t | Label of string
