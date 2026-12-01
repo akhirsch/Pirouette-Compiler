@@ -389,7 +389,4 @@ module MkOcamlGen (Net : NetAST) = struct
     Eio_domains_backend.runtime @ programs
     @ Eio_domains_backend.entry_point locations
 end
-(* take in an association list of process name and net IR function then for each of those
-  call to generate the nodes thread program and then generate a thread that spawns 
-  we need to assume that we are getting from the command like a Net IR for each participant 
-  can do this with a fold *)
+
