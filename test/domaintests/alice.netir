@@ -2,12 +2,19 @@ emulated location Alice
 emulated location Bob
 
 ping := 42;
+
+sending := print_endline "Alice: sending 42 to Bob";
+
 sent := send ping to Bob;
+
+waiting := print_endline "Alice: waiting for Bob";
+
 pong := recv int from Bob;
 
-correct := match pong == (ping + 1) with
-  | true := 1
-  | false := 0
-end;
+received := print_endline "Alice: received response from Bob";
 
-verified := 1 / correct;
+display := print_int pong;
+
+newline := print_endline "";
+
+correct := pong == (ping + 1);

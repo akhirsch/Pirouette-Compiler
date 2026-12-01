@@ -1,6 +1,18 @@
 emulated location Alice
 emulated location Bob
 
+waiting := print_endline "Bob: waiting for Alice";
+
 ping := recv int from Alice;
+
+received := print_endline "Bob: received message from Alice";
+
+display := print_int ping;
+
+newline := print_endline "";
+
 pong := ping + 1;
+
+sending := print_endline "Bob: sending response to Alice";
+
 sent := send pong to Alice;

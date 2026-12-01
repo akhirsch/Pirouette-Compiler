@@ -5,6 +5,16 @@ to run this test:
 3. ocamlfind ocamlopt -thread -package eio,eio_main -linkpkg ./test/domaintests/generated_pingpong.ml -o ./test/domaintests/generated_pingpong.exe
 4. ./test/domaintests/generated_pingpong.exe
 
+the expected output:
+Alice: sending 42 to Bob
+Alice: waiting for Bob
+Bob: waiting for Alice
+Bob: received message from Alice
+42
+Bob: sending response to Alice
+Alice: received response from Bob
+43
+
 This test verifies: Eio backend can take actual NetIR files, generate a complete OCaml program, 
 and execute multiple communicating participants in separate domains
 *)
