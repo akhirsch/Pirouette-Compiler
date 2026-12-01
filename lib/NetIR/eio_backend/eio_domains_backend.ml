@@ -18,7 +18,6 @@ let loc = Location.none
 (* ---------------- LOCATION TYPE ---------------- *)
 
 let location_type _ = [%type: pir_emulated_location]
-(* ask jackie about this vs her implementation *)
 
 (* ---------------- IDENTITY ---------------- *)
 
@@ -51,7 +50,6 @@ let recv (me : string) (ty : core_type) (src : string) =
 (* ---------------- CHOOSE ---------------- *)
 
 let choose (me : string) (dest : string) (label : string) =
-  (* ask jackie if this looks correct *)
   [%expr
     Pir_runtime.send_label pir_chans ~me:[%e estring ~loc me]
       ~dest:[%e estring ~loc dest] [%e estring ~loc label]]
