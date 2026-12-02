@@ -12,8 +12,10 @@ module MkOcamlGen (Net : NetAST) = struct
   (* type_gen returns a core_type because a NetIR type becomes an OCaml type node *)
   let rec type_gen (t : Net.typ) : core_type =
     match t with
-    | Net.VarTy (_, (_, x)) -> ptyp_var ~loc x
-    (* ptyp_var of string is a type variable such as 'a *)
+    | Net.VarTy (_, (_, x)) -> ptyp_constr ~loc (Located.lident ~loc x) []
+    (* The parser produces VarTy for named types (ex: the return type in a data
+       declaration, or "recv intlist from Alice"), so it becomes a reference to
+       that named type rather than a type variable such as 'a *)
     | Net.UnitTy _ -> [%type: unit]
     | Net.IntTy _ -> [%type: int]
     | Net.FloatTy _ -> [%type: float]
@@ -112,12 +114,16 @@ module MkOcamlGen (Net : NetAST) = struct
     | Net.FalseLit _ -> [%expr false]
     | Net.ConstructorLit (_, (_, id), es) ->
         let arg_expr =
-          if List.is_empty es then None
-          else Some (pexp_tuple ~loc (List.map expr_gen es))
+          match List.map expr_gen es with
+          | [] -> None
+          | [ e ] -> Some e
+          | many -> Some (pexp_tuple ~loc many)
         in
-        pexp_construct ~loc { txt = Lident id; loc } arg_expr
-        (*Ppxlib constructor nodes take arguments in two forms; None, and Some tuple 
-            Even if there is only one argument to the constructor, *)
+        (* Constructors are declared with a "Pir_" prefix (see VariantDecl and
+           ConstructorPat), so constructor literals must use the same prefix *)
+        pexp_construct ~loc { txt = Lident ("Pir_" ^ id); loc } arg_expr
+        (* Ppxlib constructor nodes take their arguments as None (no arguments),
+            Some e (one argument), or Some tuple (several arguments) *)
     | Net.LocLit (_, (_, n)) ->
         pexp_construct ~loc { txt = Lident ("Pir_" ^ n); loc } None
     | Net.Match (_, e, pes) ->

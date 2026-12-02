@@ -1,0 +1,14 @@
+; Distributed mergesort across four processes
+
+; backend tests:
+;   choice   - ChooseFor / AllowChoice, including nested choice
+;   ordering - FIFO order of values and labels, per-sender channels
+;   payloads - every NetIR value type, including closures
+;   mismatch - negative tests (all three in one generated program)
+
+(executables
+ (names mergesort choice ordering payloads mismatch)
+ (modules  mergesort choice ordering payloads mismatch eio_test_helpers)
+ (libraries ppxlib pirc.netir pirc.eio_domains_backend)
+ (preprocess
+  (pps ppxlib.metaquot)))

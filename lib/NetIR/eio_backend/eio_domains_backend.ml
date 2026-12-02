@@ -101,7 +101,12 @@ let runtime =
         val recv_label : channel_table -> me:string -> src:string -> string
         val run : (string * (channel_table -> unit)) list -> unit
       end = struct
-        (* Here Obj.t could be explicit as a variant of all other types we allow in pirouette, but Obj.t allows any type to be used*)
+        (* 
+        We will likely have to change the msg typw to have this type signature so that is is explicit.
+        Does having an option type for msg make sense here?
+
+         type msg = Label of string | Char of char | Int of int | Float of float | Bool of bool | Opt of msg option 
+         *)
         type msg = Value of Obj.t | Label of string
         type channel_table = (string * string, msg Eio.Stream.t) Hashtbl.t
 

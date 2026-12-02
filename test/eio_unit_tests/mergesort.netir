@@ -1,0 +1,146 @@
+emulated location Alice
+emulated location Bob
+emulated location Carol
+emulated location Dave
+
+data intlist :=
+  | Nil : intlist
+  | Cons : int -> intlist -> intlist
+
+length := fun length xs := (match xs with
+  | Nil := 0
+  | Cons(_ t) := 1 + (length t)
+end);
+
+take := fun take n := (fun take_xs xs := (match xs with
+  | Nil := Nil
+  | Cons(h t) := match n == 0 with
+      | true := Nil
+      | false := Cons h (((take (n - 1)) t) : intlist)
+    end
+end));
+
+drop := fun drop n := (fun drop_xs xs := (match n == 0 with
+  | true := xs
+  | false := match xs with
+      | Nil := Nil
+      | Cons(_ t) := (drop (n - 1)) t
+    end
+end));
+
+merge := fun merge xs := (fun merge_ys ys := (match xs with
+  | Nil := ys
+  | Cons(x xt) := match ys with
+      | Nil := xs
+      | Cons(y yt) := match x <= y with
+          | true := Cons x (((merge xt) ys) : intlist)
+          | false := Cons y (((merge xs) yt) : intlist)
+        end
+    end
+end));
+
+msort := fun msort xs := (match (length xs) <= 1 with
+  | true := xs
+  | false := (merge (msort ((take ((length xs) / 2)) xs))) (msort ((drop ((length xs) / 2)) xs))
+end);
+
+is_sorted := fun is_sorted xs := (match xs with
+  | Nil := true
+  | Cons(x t) := match t with
+      | Nil := true
+      | Cons(y _) := (x <= y) && (is_sorted t)
+    end
+end);
+
+tail7 := Cons 15 Nil;
+tail6 := Cons 10 tail7;
+tail5 := Cons 82 tail6;
+tail4 := Cons 9 tail5;
+tail3 := Cons 3 tail4;
+tail2 := Cons 43 tail3;
+tail1 := Cons 27 tail2;
+
+numbers := match AmI Alice with
+  | true := Cons 38 tail1
+  | false := Nil
+end;
+
+chunk i := (take 2) ((drop (2 * i)) numbers);
+
+alice_send_bob := match AmI Alice with
+  | true := send chunk 1 to Bob
+  | false := ()
+end;
+
+alice_send_carol := match AmI Alice with
+  | true := send chunk 2 to Carol
+  | false := ()
+end;
+
+alice_send_dave := match AmI Alice with
+  | true := send chunk 3 to Dave
+  | false := ()
+end;
+
+bob_chunk := match AmI Bob with
+  | true := recv intlist from Alice
+  | false := Nil
+end;
+
+bob_send_alice := match AmI Bob with
+  | true := send msort bob_chunk to Alice
+  | false := ()
+end;
+
+carol_chunk := match AmI Carol with
+  | true := recv intlist from Alice
+  | false := Nil
+end;
+
+dave_chunk := match AmI Dave with
+  | true := recv intlist from Alice
+  | false := Nil
+end;
+
+dave_send_carol := match AmI Dave with
+  | true := send msort dave_chunk to Carol
+  | false := ()
+end;
+
+carol_from_dave := match AmI Carol with
+  | true := recv intlist from Dave
+  | false := Nil
+end;
+
+carol_send_alice := match AmI Carol with
+  | true := send (merge (msort carol_chunk)) carol_from_dave to Alice
+  | false := ()
+end;
+
+alice_from_bob := match AmI Alice with
+  | true := recv intlist from Bob
+  | false := Nil
+end;
+
+alice_left := match AmI Alice with
+  | true := (merge (msort (chunk 0))) alice_from_bob
+  | false := Nil
+end;
+
+alice_from_carol := match AmI Alice with
+  | true := recv intlist from Carol
+  | false := Nil
+end;
+
+alice_sorted := match AmI Alice with
+  | true := (merge alice_left) alice_from_carol
+  | false := Nil
+end;
+
+alice_check := match AmI Alice with
+  | true := match (is_sorted alice_sorted) && ((length alice_sorted) == 8) with
+      | true := print_endline "Alice: distributed mergesort produced a sorted list"
+      | false := failwith "Alice: distributed mergesort produced an unsorted list"
+    end
+  | false := ()
+end;

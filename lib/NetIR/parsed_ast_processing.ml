@@ -36,8 +36,9 @@ let rec unroll_function = function
   | M.FunApp (_, e1, e2) -> e1 :: unroll_function e2
   | x -> [ x ]
 
-let rec replace_expr_constructor constructor_names (ast : M.expr) : M.expr =
-  let recurse = replace_expr_constructor constructor_names in
+let rec replace_expr_constructor constructor_names location_names (ast : M.expr)
+    : M.expr =
+  let recurse = replace_expr_constructor constructor_names location_names in
   match ast with
   | Match (m, e, ps_and_es) ->
       Match
@@ -51,7 +52,7 @@ let rec replace_expr_constructor constructor_names (ast : M.expr) : M.expr =
   | RecAbs (m, id1, id2, e) -> RecAbs (m, id1, id2, recurse e)
   | FunApp (m1, Var (m2, (m3, id)), e2) ->
       if List.mem id constructor_names then
-        ConstructorLit (m1, (m3, id), unroll_function e2)
+        ConstructorLit (m1, (m3, id), List.map recurse (unroll_function e2))
       else FunApp (m1, recurse (Var (m2, (m3, id))), recurse e2)
   | FunApp (m, e1, e2) ->
       FunApp (m, recurse e1, recurse e2)
@@ -67,18 +68,23 @@ let rec replace_expr_constructor constructor_names (ast : M.expr) : M.expr =
   | AmI (m, e) -> AmI (m, recurse e)
   | Var (m1, (m2, id)) ->
       if List.mem id constructor_names then ConstructorLit (m1, (m2, id), [])
+      else if List.mem id location_names then LocLit (m1, (m2, id))
       else Var (m1, (m2, id))
+        (* Emulated location names must be identifiers in "emulated location Alice",
+      so when they are used as values (ex: "AmI Alice") they parse as Vars. Like
+      constructors, every emulated location is declared, so we turn those Vars
+      back into LocLits. *)
   | x -> x
 (* Any expression that doesn't itself contain an expression needs no processing.*)
 
-let replace_decl_constructor constructor_names ast =
+let replace_decl_constructor constructor_names location_names ast =
   match ast with
   | M.DefnDecl (m, name, ps, e) ->
       M.DefnDecl
         ( m,
           name,
           List.map (replace_pat_constructor constructor_names) ps,
-          replace_expr_constructor constructor_names e )
+          replace_expr_constructor constructor_names location_names e )
   | x -> x
 (* DefnDecls are the only decl nodes that contain patterns and expressions. We are only modifying patterns and expression
       (as expressions can contain patterns), so we return all other nodes unchanged. *)
@@ -92,4 +98,9 @@ let process_parsed_ast (ast : M.decl list) =
   let constructor_names =
     List.fold_left (fun acc y -> decl_collect y @ acc) [] ast
   in
-  List.map (replace_decl_constructor constructor_names) ast
+  let location_names =
+    List.filter_map
+      (function M.EmulatedLocDecl (_, (_, name)) -> Some name | _ -> None)
+      ast
+  in
+  List.map (replace_decl_constructor constructor_names location_names) ast
