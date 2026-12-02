@@ -1,8 +1,8 @@
 module Meta = Metainfo.Meta.PosInfo
 module AST = Netir.Ast.MkAST (Meta)
-module DotAST = Netir.Dot_ast.MkDotAST (Meta)
-open AST
+module DotAST = Netir.Dot_ast.MkDotAST (Netir.Ast.PosInfo_AST)
 open Meta
+open Netir.Ast.PosInfo_AST
 
 (*This test is meant to be ran using the command line.
 Run: 

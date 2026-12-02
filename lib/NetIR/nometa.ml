@@ -82,6 +82,8 @@ let recv t p = Recv ((), t, ((), p))
 let choosefor n l = ChooseFor ((), ((), n), l)
 let allowchoice n arms = AllowChoice ((), ((), n), arms)
 let ami e = AmI ((), e)
+let print s = Print ((), s)
+let sleep x = Sleep ((), x)
 
 (* Declaration smart constructors *)
 let emlocdecl l = EmulatedLocDecl ((), ((), l))

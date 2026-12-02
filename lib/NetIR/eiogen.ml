@@ -1,4 +1,4 @@
-(module type NetAST = Ast.AST
+module type NetAST = Ast.AST
 
 open Ppxlib
 open Ast_builder.Default
@@ -199,6 +199,8 @@ module MkOcamlGen (Net : NetAST) = struct
           (Backend.Dummybackend.recv_label me n)
           (cases @ [ fallback ])
     | Net.AmI (_, e) -> Backend.Dummybackend.am_i me (expr_gen e)
+    | Net.Print (_, _) -> failwith "Not implemented"
+    | Net.Sleep (_, _) -> failwith "Not implemented"
 
   (*------------------- DECL GENRATION ---------------------------*)
   let decl_gen (me : string) (d : Net.decl) : structure_item =

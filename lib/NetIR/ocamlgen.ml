@@ -340,6 +340,6 @@ module MkOcamlGen (Net : NetAST) = struct
            Binds [me] so AmI checks like ("A" = me) compile *)
         [ Backend.Dummybackend.who_i_am me ]
     in
-    (* Header first, then each translated declaration in program order. *)
-    who_i_am @ emu_loc_variant @ List.map (decl_gen me) inter_prog
+    (* each translated declaration in program order, then who_i_am *)
+    emu_loc_variant @ who_i_am @ List.map (decl_gen me) inter_prog
 end

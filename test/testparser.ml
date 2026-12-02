@@ -503,6 +503,16 @@ let allow_test _ =
   | AllowChoice (_, (_, "Alice"), [ (Label (_, "L"), TrueLit _) ]) -> ()
   | _ -> assert_failure "ami did not parse"
 
+let print_test _ =
+  match parse_expr "print \"test\"" with
+  | Print (_, "test") -> ()
+  | _ -> assert_failure "print did not parse"
+
+let sleep_test _ =
+  match parse_expr "sleep 1" with
+  | Sleep (_, 1) -> ()
+  | _ -> assert_failure "sleep did not parse"
+
 let expr_suite =
   [
     "Var" >:: var_test;
@@ -527,6 +537,8 @@ let expr_suite =
     "ChooseFor" >:: choose_test;
     "AmI" >:: ami_test;
     "AllowChoice" >:: allow_test;
+    "Print" >:: print_test;
+    "Sleep" >:: sleep_test;
   ]
 
 (* -- DECL TESTS -- *)
