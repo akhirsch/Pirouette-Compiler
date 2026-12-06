@@ -49,22 +49,22 @@ let get_dot lexbuf =
 let compiler_output (asts : lexbuf list) =
   let locs =
     [
-      "a";
-      "b";
-      "c";
-      "d";
-      "e";
-      "f";
-      "g";
-      "h";
-      "i";
-      "j";
-      "k";
-      "l";
-      "m";
-      "n";
-      "o";
-      "p";
+      "Alan";
+      "Bakr";
+      "Carrillo";
+      "Dickson";
+      "Eric";
+      "Filip";
+      "Gaygen";
+      "Hirsch";
+      "Imran";
+      "Jackie";
+      "Kyle";
+      "Luke";
+      "Mikida";
+      "Nasrin";
+      "Owen";
+      "Pierre";
     ]
   in
   let ocaml_prog =
@@ -101,6 +101,27 @@ let run_compiler (asts : lexbuf list) =
         (position.Lexing.pos_cnum - position.Lexing.pos_bol)
         msg *)
 
+let parse_lexbuf (lexbuf : Lexing.lexbuf) =
+  try Netir.Parser.program Netir.Lexer.read lexbuf with
+  | Netir.Parser.Error ->
+      let pos = lexbuf.Lexing.lex_curr_p in
+      Printf.eprintf "Syntax error in %s at line %d, column %d: %s\n"
+        pos.Lexing.pos_fname pos.Lexing.pos_lnum
+        (pos.Lexing.pos_cnum - pos.Lexing.pos_bol)
+        (Lexing.lexeme lexbuf);
+      exit 1
+  | Netir.Lexer.SyntaxError msg ->
+      let pos = lexbuf.Lexing.lex_curr_p in
+      Printf.eprintf "Lexer error at %s:%d:%d: %s\n" pos.Lexing.pos_fname
+        pos.Lexing.pos_lnum
+        (pos.Lexing.pos_cnum - pos.Lexing.pos_bol)
+        msg;
+      exit 1
+
+let _run_compiler_with_error_messaging (lexbufs : Lexing.lexbuf list) =
+  let _programs = List.map parse_lexbuf lexbufs in
+  run_compiler lexbufs
+
 let () =
   Arg.parse speclist get_file usage_msg;
   (* Main functionality here *)
@@ -131,7 +152,8 @@ let () =
       | "" -> failwith "missing input file"
       | _input -> (
           match !verbose with
-          | true -> failwith "Removing for demo convenience"
+          | true ->
+              _run_compiler_with_error_messaging [ Lexing.from_string _input ]
           | false -> run_compiler [ Lexing.from_string _input ]))
   | Some _infile -> (
       match !input_string with
@@ -143,7 +165,9 @@ let () =
               demo_list
           in
           match !verbose with
-          | true -> failwith "Removing for demo convenience"
+          | true ->
+              _run_compiler_with_error_messaging
+                (List.map Lexing.from_string contents)
           | false -> run_compiler (List.map Lexing.from_string contents))
       | _ ->
           failwith

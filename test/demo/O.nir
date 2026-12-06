@@ -1,20 +1,20 @@
-emulated location a
-emulated location b
-emulated location o
-emulated location f
+emulated location Alan
+emulated location Bakr
+emulated location Owen
+emulated location Filip
 
-idle := print "[O] idle" "idle";
-wait := print "O waiting on B..." "waiting";
+idle := print "[Owen] idle" "idle";
+wait := print "Owen waiting on Bakr..." "waiting";
 nap := sleep 1;
-inbox := recv string from b;
+inbox := recv string from Bakr;
 nap := sleep 1;
-received := print "O received from B" "waiting";
+received := print "Owen received from Bakr" "waiting";
 
 nap := sleep 1;
-sending := print "O sending to F..." "sending";
-sent := send "Hello there!" to f;
+sending := print "Owen sending to Filip..." "sending";
+sent := send "Hello there!" to Filip;
 nap := sleep 1;
-succ := print "O send to F sucessful!" "sending";
+succ := print "Owen send to Filip sucessful!" "sending";
 
-fin := recv string from a;
-fin2 := print "[O] Complete!" "done";
+fin := recv string from Alan;
+fin2 := print "[Owen] Complete!" "done";

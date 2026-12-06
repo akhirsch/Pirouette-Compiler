@@ -1,20 +1,20 @@
-emulated location a
-emulated location g
-emulated location m
-emulated location d
+emulated location Alan
+emulated location Gaygen
+emulated location Mikida
+emulated location Dickson
 
-idle := print "[M] idle" "idle";
-wait := print "M waiting on G..." "waiting";
+idle := print "[Mikida] idle" "idle";
+wait := print "Mikida waiting on Gaygen..." "waiting";
 nap := sleep 1;
-inbox := recv string from g;
+inbox := recv string from Gaygen;
 nap := sleep 1;
-received := print "M received from G" "waiting";
+received := print "Mikida received from Gaygen" "waiting";
 
 nap := sleep 1;
-sending := print "M sending to D..." "sending";
-sent := send "Hello there!" to d;
+sending := print "Mikida sending to Dickson..." "sending";
+sent := send "Hello there!" to Dickson;
 nap := sleep 1;
-succ := print "M send to D sucessful!" "sending";
+succ := print "Mikida send to Dickson sucessful!" "sending";
 
-fin := recv string from a;
-fin2 := print "[M] Complete!" "done";
+fin := recv string from Alan;
+fin2 := print "[Mikida] Complete!" "done";

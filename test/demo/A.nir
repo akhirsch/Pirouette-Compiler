@@ -1,46 +1,46 @@
-emulated location a
-emulated location b
-emulated location c
-emulated location d
-emulated location e
-emulated location f
-emulated location g
-emulated location h
-emulated location i
-emulated location j
-emulated location k
-emulated location l
-emulated location m
-emulated location n
-emulated location o
-emulated location p
+emulated location Alan
+emulated location Bakr
+emulated location Carrillo
+emulated location Dickson
+emulated location Eric
+emulated location Filip
+emulated location Gaygen
+emulated location Hirsch
+emulated location Imran
+emulated location Jackie
+emulated location Kyle
+emulated location Luke
+emulated location Mikida
+emulated location Nasrin
+emulated location Owen
+emulated location Pierre
 
-idle := print "[A] idle" "idle";
+idle := print "[Alan] idle" "idle";
 start := sleep 1;
-sending := print "A sending to G..." "sending";
-sent := send "Hello there!" to g;
+sending := print "Alan sending to Gaygen..." "sending";
+sent := send "Hello there!" to Gaygen;
 nap := sleep 1;
-succ := print "A send to G sucessful!" "sending";
+succ := print "Alan send to Gaygen sucessful!" "sending";
 
 nap := sleep 1;
-waiting := print "A waiting on H..." "waiting";
-inbox := recv string from h;
+waiting := print "Alan waiting on Hirsch..." "waiting";
+inbox := recv string from Hirsch;
 nap := sleep 1;
-received := print "A received from H" "waiting";
+received := print "Alan received from Hirsch" "waiting";
 nap := sleep 1;
 
-endb := send "[A] Complete! Message passed through all nodes!" to b;
-endc := send "[A] Complete! Message passed through all nodes!" to c;
-endd := send "[A] Complete! Message passed through all nodes!" to d; 
-ende := send "[A] Complete! Message passed through all nodes!" to e; 
-endf := send "[A] Complete! Message passed through all nodes!" to f; 
-endg := send "[A] Complete! Message passed through all nodes!" to g; 
-endh := send "[A] Complete! Message passed through all nodes!" to h; 
-endi := send "[A] Complete! Message passed through all nodes!" to i; 
-endj := send "[A] Complete! Message passed through all nodes!" to j; 
-endk := send "[A] Complete! Message passed through all nodes!" to k; 
-endl := send "[A] Complete! Message passed through all nodes!" to l; 
-endm := send "[A] Complete! Message passed through all nodes!" to m; 
-endn := send "[A] Complete! Message passed through all nodes!" to n; 
-endo := send "[A] Complete! Message passed through all nodes!" to o; 
-endp := send "[A] Complete! Message passed through all nodes!" to p;
+endb := send "[Alan] Complete! Message passed through all nodes!" to Bakr;
+endc := send "[Alan] Complete! Message passed through all nodes!" to Carrillo;
+endd := send "[Alan] Complete! Message passed through all nodes!" to Dickson; 
+ende := send "[Alan] Complete! Message passed through all nodes!" to Eric; 
+endf := send "[Alan] Complete! Message passed through all nodes!" to Filip; 
+endg := send "[Alan] Complete! Message passed through all nodes!" to Gaygen; 
+endh := send "[Alan] Complete! Message passed through all nodes!" to Hirsch; 
+endi := send "[Alan] Complete! Message passed through all nodes!" to Imran; 
+endj := send "[Alan] Complete! Message passed through all nodes!" to Jackie; 
+endk := send "[Alan] Complete! Message passed through all nodes!" to Kyle; 
+endl := send "[Alan] Complete! Message passed through all nodes!" to Luke; 
+endm := send "[Alan] Complete! Message passed through all nodes!" to Mikida; 
+endn := send "[Alan] Complete! Message passed through all nodes!" to Nasrin; 
+endo := send "[Alan] Complete! Message passed through all nodes!" to Owen; 
+endp := send "[Alan] Complete! Message passed through all nodes!" to Pierre;

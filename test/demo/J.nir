@@ -1,20 +1,20 @@
-emulated location a
-emulated location d
-emulated location j
-emulated location b
+emulated location Alan
+emulated location Dickson
+emulated location Jackie
+emulated location Bakr
 
-idle := print "[J] idle" "idle";
-wait := print "J waiting on D..." "waiting";
+idle := print "[Jackie] idle" "idle";
+wait := print "Jackie waiting on Dickson..." "waiting";
 nap := sleep 1;
-inbox := recv string from d;
+inbox := recv string from Dickson;
 nap := sleep 1;
-received := print "J received from D" "waiting";
+received := print "Jackie received from Dickson" "waiting";
 
 nap := sleep 1;
-sending := print "J sending to B..." "sending";
-sent := send "Hello there!" to b;
+sending := print "Jackie sending to Bakr..." "sending";
+sent := send "Hello there!" to Bakr;
 nap := sleep 1;
-succ := print "J send to B sucessful!" "sending";
+succ := print "Jackie send to Bakr sucessful!" "sending";
 
-fin := recv string from a;
-fin2 := print "[J] Complete!" "done";
+fin := recv string from Alan;
+fin2 := print "[Jackie] Complete!" "done";
