@@ -3,18 +3,18 @@ emulated location Kyle
 emulated location Carrillo
 emulated location Pierre
 
-idle := print "[Carillo] idle" "idle";
-wait := print "Carillo waiting on Kyle..." "waiting";
+idle := print "[Carrillo] idle" "idle";
+wait := print "Carrillo waiting on Kyle..." "waiting";
 nap := sleep 1;
 inbox := recv string from Kyle;
 nap := sleep 1;
-received := print "Carillo received from Kyle" "waiting";
+received := print "Carrillo received from Kyle" "waiting";
 
 nap := sleep 1;
-sending := print "Carillo sending to Pierre..." "sending";
+sending := print "Carrillo sending to Pierre..." "sending";
 sent := send "Hello there!" to Pierre;
 nap := sleep 1;
-succ := print "Carillo send to Pierre sucessful!" "sending";
+succ := print "Carrillo send to Pierre sucessful!" "sending";
 
 fin := recv string from Alan;
-fin2 := print "[Carillo] Complete!" "done";
+fin2 := print "[Carrillo] Complete!" "done";

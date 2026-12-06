@@ -196,20 +196,20 @@ module Loc_Carrillo =
     let pir_am_i l = l = pir_me
     let run pir_chans =
       let idle =
-        Printf.printf "%s%s%s\n%!" "\027[90m" "[Carillo] idle" "\027[0m" in
+        Printf.printf "%s%s%s\n%!" "\027[90m" "[Carrillo] idle" "\027[0m" in
       let wait =
-        Printf.printf "%s%s%s\n%!" "\027[33m" "Carillo waiting on Kyle..."
+        Printf.printf "%s%s%s\n%!" "\027[33m" "Carrillo waiting on Kyle..."
           "\027[0m" in
       let nap = Unix.sleep 1 in
       let inbox =
         (Pir_runtime.recv pir_chans ~me:"Carrillo" ~src:"Kyle" : string) in
       let nap = Unix.sleep 1 in
       let received =
-        Printf.printf "%s%s%s\n%!" "\027[33m" "Carillo received from Kyle"
+        Printf.printf "%s%s%s\n%!" "\027[33m" "Carrillo received from Kyle"
           "\027[0m" in
       let nap = Unix.sleep 1 in
       let sending =
-        Printf.printf "%s%s%s\n%!" "\027[96m" "Carillo sending to Pierre..."
+        Printf.printf "%s%s%s\n%!" "\027[96m" "Carrillo sending to Pierre..."
           "\027[0m" in
       let sent =
         Pir_runtime.send pir_chans ~me:"Carrillo" ~dest:"Pierre"
@@ -217,11 +217,12 @@ module Loc_Carrillo =
       let nap = Unix.sleep 1 in
       let succ =
         Printf.printf "%s%s%s\n%!" "\027[96m"
-          "Carillo send to Pierre sucessful!" "\027[0m" in
+          "Carrillo send to Pierre sucessful!" "\027[0m" in
       let fin =
         (Pir_runtime.recv pir_chans ~me:"Carrillo" ~src:"Alan" : string) in
       let fin2 =
-        Printf.printf "%s%s%s\n%!" "\027[32m" "[Carillo] Complete!" "\027[0m" in
+        Printf.printf "%s%s%s\n%!" "\027[32m" "[Carrillo] Complete!"
+          "\027[0m" in
       ()
   end
 module Loc_Dickson =
