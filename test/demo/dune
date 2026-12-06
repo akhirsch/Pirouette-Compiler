@@ -1,0 +1,7 @@
+(executables
+ (names a b c d e f g h i j k l m n o p demo)
+ (libraries unix eio eio_main))
+
+(env
+ (dev
+  (flags (:standard -warn-error -A))))

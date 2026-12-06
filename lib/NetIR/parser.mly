@@ -94,7 +94,7 @@
     | CHOOSE l=lab FOR s=id             {ChooseFor (mkpos $startpos $endpos, s, l)}
     | AMI e=expr                        {AmI (mkpos $startpos $endpos, e)}
     | ALLOW s=id CHOICE l=nonempty_list(allow_match) END {AllowChoice (mkpos $startpos $endpos, s, l)}
-    | PRINT s=STRINGLIT                 {Print (mkpos $startpos $endpos, s)}
+    | PRINT s=STRINGLIT s2=STRINGLIT    {Print (mkpos $startpos $endpos, s, s2)}
     | SLEEP n=INTLIT                    {Sleep (mkpos $startpos $endpos, n)}
 
     match_match:

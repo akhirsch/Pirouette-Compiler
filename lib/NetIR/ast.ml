@@ -70,7 +70,7 @@ module type AST = sig
     (* Location-Checking Primitive *)
     | AmI of m * expr
     (* OCaml Function Primitives*)
-    | Print of m * string
+    | Print of m * string * string
     | Sleep of m * int
 
   type decl =
@@ -156,7 +156,7 @@ module MkAST (M : Metainfo.Meta.Metainfo) = struct
     (* Location-Checking Primitive *)
     | AmI of m * expr
     (* OCaml Function Primitives*)
-    | Print of M.t * string
+    | Print of M.t * string * string
     | Sleep of M.t * int
 
   type decl =

@@ -504,8 +504,8 @@ let allow_test _ =
   | _ -> assert_failure "ami did not parse"
 
 let print_test _ =
-  match parse_expr "print \"test\"" with
-  | Print (_, "test") -> ()
+  match parse_expr "print \"test\" \"\"" with
+  | Print (_, "test", "") -> ()
   | _ -> assert_failure "print did not parse"
 
 let sleep_test _ =

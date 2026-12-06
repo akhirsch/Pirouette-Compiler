@@ -1,0 +1,46 @@
+emulated location a
+emulated location b
+emulated location c
+emulated location d
+emulated location e
+emulated location f
+emulated location g
+emulated location h
+emulated location i
+emulated location j
+emulated location k
+emulated location l
+emulated location m
+emulated location n
+emulated location o
+emulated location p
+
+idle := print "[A] idle" "idle";
+start := sleep 1;
+sending := print "A sending to G..." "sending";
+sent := send "Hello there!" to g;
+nap := sleep 1;
+succ := print "A send to G sucessful!" "sending";
+
+nap := sleep 1;
+waiting := print "A waiting on H..." "waiting";
+inbox := recv string from h;
+nap := sleep 1;
+received := print "A received from H" "waiting";
+nap := sleep 1;
+
+endb := send "[A] Complete! Message passed through all nodes!" to b;
+endc := send "[A] Complete! Message passed through all nodes!" to c;
+endd := send "[A] Complete! Message passed through all nodes!" to d; 
+ende := send "[A] Complete! Message passed through all nodes!" to e; 
+endf := send "[A] Complete! Message passed through all nodes!" to f; 
+endg := send "[A] Complete! Message passed through all nodes!" to g; 
+endh := send "[A] Complete! Message passed through all nodes!" to h; 
+endi := send "[A] Complete! Message passed through all nodes!" to i; 
+endj := send "[A] Complete! Message passed through all nodes!" to j; 
+endk := send "[A] Complete! Message passed through all nodes!" to k; 
+endl := send "[A] Complete! Message passed through all nodes!" to l; 
+endm := send "[A] Complete! Message passed through all nodes!" to m; 
+endn := send "[A] Complete! Message passed through all nodes!" to n; 
+endo := send "[A] Complete! Message passed through all nodes!" to o; 
+endp := send "[A] Complete! Message passed through all nodes!" to p;

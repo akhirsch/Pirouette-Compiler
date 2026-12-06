@@ -70,7 +70,7 @@ module type AST = sig
     (* Location-Checking Primitive *)
     | AmI of m * expr
     (* OCaml Function Primitives*)
-    | Print of m * string
+    | Print of m * string * string
     | Sleep of m * int
 
   type decl =

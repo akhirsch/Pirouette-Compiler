@@ -3,6 +3,7 @@ module Prettyprint = Netir.Prettyprint.MkPrettify (Netir.Ast.PosInfo_AST)
 module Meta = Metainfo.Meta.PosInfo
 module DotAST = Netir.Dot_ast.MkDotAST (Netir.Ast.PosInfo_AST)
 module Ocamlgen = Netir.Ocamlgen.MkOcamlGen (Netir.Ast.PosInfo_AST)
+module Eiogen = Netir.Eiogen.MkOcamlGen (Netir.Ast.PosInfo_AST)
 
 let _PLACEHOLDER = fun a -> a
 
@@ -40,22 +41,40 @@ let get_decls lexbuf =
   let returned = Netir.Parser.program Netir.Lexer.read lexbuf in
   Netir.Parsed_ast_processing.process_parsed_ast returned
 
-let prettify lexbuf = Prettyprint.prettify_prog (get_decls lexbuf)
+(* let prettify lexbuf = Prettyprint.prettify_prog (get_decls lexbuf)
 
 let get_dot lexbuf =
-  DotAST.generate_dot_code Meta.string_of_mi (get_decls lexbuf)
+  DotAST.generate_dot_code Meta.string_of_mi (get_decls lexbuf) *)
 
-let compiler_output (ast : lexbuf) =
-  if !pretty then prettify ast
-  else if !dot then get_dot ast
-  (* Use "Alice" as temporary participant name *)
-    else
-    let ocaml_prog = Ocamlgen.program_gen "Alice" (get_decls ast) in
-    Ppxlib.Pprintast.string_of_structure ocaml_prog
+let compiler_output (asts : lexbuf list) =
+  let locs =
+    [
+      "a";
+      "b";
+      "c";
+      "d";
+      "e";
+      "f";
+      "g";
+      "h";
+      "i";
+      "j";
+      "k";
+      "l";
+      "m";
+      "n";
+      "o";
+      "p";
+    ]
+  in
+  let ocaml_prog =
+    Eiogen.program_gen (List.combine locs (List.map get_decls asts))
+  in
+  Ppxlib.Pprintast.string_of_structure ocaml_prog
 
-let run_compiler (ast : lexbuf) =
+let run_compiler (asts : lexbuf list) =
   (*If the --pretty flag was given, output the pretty printed code instead of the generated ocaml.*)
-  let output = compiler_output ast in
+  let output = compiler_output asts in
   match !output_file with
   (*change output_file to an output stream, stdout for default*)
   | "" -> print_string output
@@ -65,7 +84,7 @@ let run_compiler (ast : lexbuf) =
       output_string oc output;
       close_out oc
 
-let _run_compiler_with_error_messaging (lexbuf : lexbuf) =
+(* let _run_compiler_with_error_messaging (lexbufs : lexbuf list) =
   match Netir.Parser.program Netir.Lexer.read lexbuf with
   | exception Netir.Parser.Error ->
       let position = lexbuf.Lexing.lex_curr_p in
@@ -80,30 +99,52 @@ let _run_compiler_with_error_messaging (lexbuf : lexbuf) =
       Printf.eprintf "Lexer error at %s:%d:%d: %s\n" position.Lexing.pos_fname
         position.Lexing.pos_lnum
         (position.Lexing.pos_cnum - position.Lexing.pos_bol)
-        msg
+        msg *)
 
 let () =
   Arg.parse speclist get_file usage_msg;
   (* Main functionality here *)
+  let pf = "test/demo/" in
+  let demo_list =
+    [
+      pf ^ "A.nir";
+      pf ^ "B.nir";
+      pf ^ "C.nir";
+      pf ^ "D.nir";
+      pf ^ "E.nir";
+      pf ^ "F.nir";
+      pf ^ "G.nir";
+      pf ^ "H.nir";
+      pf ^ "I.nir";
+      pf ^ "J.nir";
+      pf ^ "K.nir";
+      pf ^ "L.nir";
+      pf ^ "M.nir";
+      pf ^ "N.nir";
+      pf ^ "O.nir";
+      pf ^ "P.nir";
+    ]
+  in
   match !input_filename with
   | None -> (
       match !input_string with
       | "" -> failwith "missing input file"
       | _input -> (
           match !verbose with
-          | true ->
-              _run_compiler_with_error_messaging (Lexing.from_string _input)
-          | false -> run_compiler (Lexing.from_string _input)))
+          | true -> failwith "Removing for demo convenience"
+          | false -> run_compiler [ Lexing.from_string _input ]))
   | Some _infile -> (
       match !input_string with
       | "" -> (
-          let content =
-            In_channel.with_open_text _infile In_channel.input_all
+          let contents =
+            List.map
+              (fun infile ->
+                In_channel.with_open_text infile In_channel.input_all)
+              demo_list
           in
           match !verbose with
-          | true ->
-              _run_compiler_with_error_messaging (Lexing.from_string content)
-          | false -> run_compiler (Lexing.from_string content))
+          | true -> failwith "Removing for demo convenience"
+          | false -> run_compiler (List.map Lexing.from_string contents))
       | _ ->
           failwith
             "can't take an input file and an input string at the same time")

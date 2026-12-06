@@ -12,8 +12,10 @@ module MkOcamlGen (Net : NetAST) = struct
   (* type_gen returns a core_type because a NetIR type becomes an OCaml type node *)
   let rec type_gen (t : Net.typ) : core_type =
     match t with
-    | Net.VarTy (_, (_, x)) -> ptyp_var ~loc x
-    (* ptyp_var of string is a type variable such as 'a *)
+    | Net.VarTy (_, (_, x)) -> ptyp_constr ~loc (Located.lident ~loc x) []
+    (* The parser produces VarTy for named types (ex: the return type in a data
+       declaration, or "recv intlist from Alice"), so it becomes a reference to
+       that named type rather than a type variable such as 'a *)
     | Net.UnitTy _ -> [%type: unit]
     | Net.IntTy _ -> [%type: int]
     | Net.FloatTy _ -> [%type: float]
@@ -22,7 +24,7 @@ module MkOcamlGen (Net : NetAST) = struct
     | Net.BoolTy _ -> [%type: bool]
     | Net.FunTy (_, t1, t2) -> [%type: [%t type_gen t1] -> [%t type_gen t2]]
     | Net.LocTy (_, ids) ->
-        Backend.Dummybackend.location_type (List.map (fun (_, x) -> x) ids)
+        Eio_domains_backend.location_type (List.map (fun (_, x) -> x) ids)
 
   (*TODO*)
   (* the list of locations that the process could be running on the list of names are like variants, 
@@ -112,12 +114,16 @@ module MkOcamlGen (Net : NetAST) = struct
     | Net.FalseLit _ -> [%expr false]
     | Net.ConstructorLit (_, (_, id), es) ->
         let arg_expr =
-          if List.is_empty es then None
-          else Some (pexp_tuple ~loc (List.map expr_gen es))
+          match List.map expr_gen es with
+          | [] -> None
+          | [ e ] -> Some e
+          | many -> Some (pexp_tuple ~loc many)
         in
-        pexp_construct ~loc { txt = Lident id; loc } arg_expr
-        (*Ppxlib constructor nodes take arguments in two forms; None, and Some tuple 
-            Even if there is only one argument to the constructor, *)
+        (* Constructors are declared with a "Pir_" prefix (see VariantDecl and
+           ConstructorPat), so constructor literals must use the same prefix *)
+        pexp_construct ~loc { txt = Lident ("Pir_" ^ id); loc } arg_expr
+        (* Ppxlib constructor nodes take their arguments as None (no arguments),
+            Some e (one argument), or Some tuple (several arguments) *)
     | Net.LocLit (_, (_, n)) ->
         pexp_construct ~loc { txt = Lident ("Pir_" ^ n); loc } None
     | Net.Match (_, e, pes) ->
@@ -158,12 +164,12 @@ module MkOcamlGen (Net : NetAST) = struct
     (* Send e to n, e is the payload and n is the name which holds a location
        pass the payload code text AND the value added this so that stdout testing for
        the emulated background log holds more info here that is the payload and what *)
-    | Net.Send (_, e, (_, n)) -> Backend.Dummybackend.send me (expr_gen e) n
+    | Net.Send (_, e, (_, n)) -> Eio_domains_backend.send me (expr_gen e) n
     (* of m * typ * name  Recv t from n
        pass the expected type as text so the log shows it *)
-    | Net.Recv (_, t, (_, n)) -> Backend.Dummybackend.recv me (type_gen t) n
+    | Net.Recv (_, t, (_, n)) -> Eio_domains_backend.recv me (type_gen t) n
     | Net.ChooseFor (_, (_, n), l) ->
-        Backend.Dummybackend.choose me n (label_gen l)
+        Eio_domains_backend.choose me n (label_gen l)
     (* a runtime call with a fixed text l is a Label of name *)
     (* works directly with AllowChoice *)
     | Net.AllowChoice (_, (_, n), bs) ->
@@ -196,11 +202,25 @@ module MkOcamlGen (Net : NetAST) = struct
         pexp_match ~loc
           (* pexp_match takes a case list, and case
         case: ~lhs ~guard ~rhs *)
-          (Backend.Dummybackend.recv_label me n)
+          (Eio_domains_backend.recv_label me n)
           (cases @ [ fallback ])
-    | Net.AmI (_, e) -> Backend.Dummybackend.am_i me (expr_gen e)
-    | Net.Print (_, _) -> failwith "Not implemented"
-    | Net.Sleep (_, _) -> failwith "Not implemented"
+    | Net.AmI (_, e) -> Eio_domains_backend.am_i me (expr_gen e)
+    | Net.Print (_, s, s2) -> (
+        match s2 with
+        | "sending" ->
+            [%expr
+              Printf.printf "%s%s%s\n" "\027[96m" [%e estring ~loc s] "\027[0m"]
+        | "idle" ->
+            [%expr
+              Printf.printf "%s%s%s\n" "\027[90m" [%e estring ~loc s] "\027[0m"]
+        | "waiting" ->
+            [%expr
+              Printf.printf "%s%s%s\n" "\027[33m" [%e estring ~loc s] "\027[0m"]
+        | "done" ->
+            [%expr
+              Printf.printf "%s%s%s\n" "\027[32m" [%e estring ~loc s] "\027[0m"]
+        | _ -> [%expr Printf.printf "%s\n" [%e estring ~loc s]])
+    | Net.Sleep (_, x) -> [%expr Unix.sleep [%e eint ~loc x]]
 
   (*------------------- DECL GENRATION ---------------------------*)
   let decl_gen (me : string) (d : Net.decl) : structure_item =
@@ -285,10 +305,13 @@ module MkOcamlGen (Net : NetAST) = struct
         in
         pstr_type ~loc Recursive [ td ]
 
-  (* program_gen: builds the full OCaml file for one participant
+  (* pparticipant_gen: generates the OCaml AST for a single participant,
+   wrapped in a module containing its identity, type declarations,
+   and run function
+
      [me] is the participant's name (ex "Alice") known at compile time
      [prog] is that participant's NetIR program *)
-  let program_gen (me : string) (prog : Net.program) : structure =
+  let participant_gen (me : string) (prog : Net.program) : structure =
     (* Emulated locations are collected and declared as a single variant, so location
       calls elsewhere in the program can benefit from Ocaml's type checking. This allows
       undeclared emulated locations to be caught as an error.*)
@@ -336,8 +359,55 @@ module MkOcamlGen (Net : NetAST) = struct
       else
         (* Generated: let pir_me = "Alice"
            Binds [me] so AmI checks like ("A" = me) compile *)
-        [ Backend.Dummybackend.who_i_am me ]
+        Eio_domains_backend.who_i_am me
     in
-    (* Header first, then each translated declaration in program order. *)
-    who_i_am @ emu_loc_variant @ List.map (decl_gen me) inter_prog
+    (* Generate the declarations for this location. *)
+    let defn_decls, other_decls =
+      List.partition (function Net.DefnDecl _ -> true | _ -> false) inter_prog
+    in
+    (* Let Header = needs the emu_loc_variant here before who am i, we need this because
+    pri_me references a variant constructor that needs to be declared first
+    
+    example:
+    type pir_emulated_location = Pir_Alice | Pir_Bob
+    let pir_me = Pir_Alice
+    let pir_am_i l = (l = pir_me)  
+    
+    NOTE: that last line in the example defines a function that takes l
+    which is a location and returns a boolean indicating weather that location matches 
+    pir_me
+    
+    so for Alice's module:
+    pir_am_i Pir_Alice would be True 
+    pir_am_i Pir_Bob would be Flase *)
+    let header =
+      emu_loc_variant @ who_i_am @ List.map (decl_gen me) other_decls
+    in
+
+    let defns = List.map (decl_gen me) defn_decls in
+
+    (* Wrap this location's code in its own module. *)
+    Eio_domains_backend.wrap_location me header defns
+
+  (* program_gen: Takes an association list of participant names and their NetIR
+   programs, supplied by the upstream compiler.
+
+   Uses a fold to generate and combine the OCaml AST for each
+   participant. The shared runtime and entry point are then added
+   to produce the complete OCaml program.
+
+   The generated entry point calls Pir_runtime.run, which spawns
+   a separate domain for each participant. *)
+  let program_gen (participants : (string * Net.program) list) : structure =
+    let programs =
+      (* The fold is responsible for accumulating all the generated participant modules *)
+      List.fold_left
+        (fun acc (name, prog) -> acc @ participant_gen name prog)
+        [] participants
+    in
+
+    let locations = List.map fst participants in
+
+    Eio_domains_backend.runtime @ programs
+    @ Eio_domains_backend.entry_point locations
 end

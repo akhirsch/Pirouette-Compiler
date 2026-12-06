@@ -56,7 +56,7 @@ let suite =
     "var" >:: test_expr "x" (var "x");
     "unit" >:: test_expr "()" unitlit;
     "loclit" >:: test_expr {|Pir_Alice|} (loclit "Alice");
-    "print" >:: test_expr "Printf.printf \"%s\\n\" \"test\"" (print "test");
+    "print" >:: test_expr "Printf.printf \"%s\\n\" \"test\"" (print "test" "");
     "sleep" >:: test_expr "Unix.sleep 1" (sleep 1);
     (*--------------------- Types --------------------------------*)
     "unitty" >:: test_expr "(() : unit)" (typeconstr unitlit unitty);

@@ -1,0 +1,20 @@
+emulated location a
+emulated location d
+emulated location j
+emulated location b
+
+idle := print "[J] idle" "idle";
+wait := print "J waiting on D..." "waiting";
+nap := sleep 1;
+inbox := recv string from d;
+nap := sleep 1;
+received := print "J received from D" "waiting";
+
+nap := sleep 1;
+sending := print "J sending to B..." "sending";
+sent := send "Hello there!" to b;
+nap := sleep 1;
+succ := print "J send to B sucessful!" "sending";
+
+fin := recv string from a;
+fin2 := print "[J] Complete!" "done";

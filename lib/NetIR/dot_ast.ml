@@ -428,7 +428,7 @@ module MkDotAST (A : Ast.AST) = struct
         in
         let edge = spf "%s -> %s;\n" node_name n in
         (expr_node ^ edge ^ c, node_name)
-    | Print (m, string) ->
+    | Print (m, string, _) ->
         let c, n = dot_string string in
         let expr_node =
           spf "%s [label=\"Print %s\"];\n" node_name (string_of_info m)

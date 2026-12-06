@@ -189,7 +189,21 @@ module MkOcamlGen (Net : NetAST) = struct
           (Backend.Dummybackend.recv_label me n)
           (cases @ [ fallback ])
     | Net.AmI (_, e) -> Backend.Dummybackend.am_i me (expr_gen e)
-    | Net.Print (_, s) -> [%expr Printf.printf "%s\n" [%e estring ~loc s]]
+    | Net.Print (_, s, s2) -> (
+        match s2 with
+        | "sending" ->
+            [%expr
+              Printf.printf "%s%s%s\n" "\027[96m" [%e estring ~loc s] "\027[0m"]
+        | "idle" ->
+            [%expr
+              Printf.printf "%s%s%s\n" "\027[90m" [%e estring ~loc s] "\027[0m"]
+        | "waiting" ->
+            [%expr
+              Printf.printf "%s%s%s\n" "\027[33m" [%e estring ~loc s] "\027[0m"]
+        | "done" ->
+            [%expr
+              Printf.printf "%s%s%s\n" "\027[32m" [%e estring ~loc s] "\027[0m"]
+        | _ -> [%expr Printf.printf "%s\n" [%e estring ~loc s]])
     | Net.Sleep (_, x) -> [%expr Unix.sleep [%e eint ~loc x]]
 
   (*------------------- DECL GENRATION ---------------------------*)
