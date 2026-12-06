@@ -209,17 +209,21 @@ module MkOcamlGen (Net : NetAST) = struct
         match s2 with
         | "sending" ->
             [%expr
-              Printf.printf "%s%s%s\n" "\027[96m" [%e estring ~loc s] "\027[0m"]
+              Printf.printf "%s%s%s\n%!" "\027[96m" [%e estring ~loc s]
+                "\027[0m"]
         | "idle" ->
             [%expr
-              Printf.printf "%s%s%s\n" "\027[90m" [%e estring ~loc s] "\027[0m"]
+              Printf.printf "%s%s%s\n%!" "\027[90m" [%e estring ~loc s]
+                "\027[0m"]
         | "waiting" ->
             [%expr
-              Printf.printf "%s%s%s\n" "\027[33m" [%e estring ~loc s] "\027[0m"]
+              Printf.printf "%s%s%s\n%!" "\027[33m" [%e estring ~loc s]
+                "\027[0m"]
         | "done" ->
             [%expr
-              Printf.printf "%s%s%s\n" "\027[32m" [%e estring ~loc s] "\027[0m"]
-        | _ -> [%expr Printf.printf "%s\n" [%e estring ~loc s]])
+              Printf.printf "%s%s%s\n%!" "\027[32m" [%e estring ~loc s]
+                "\027[0m"]
+        | _ -> [%expr Printf.printf "%s\n%!" [%e estring ~loc s]])
     | Net.Sleep (_, x) -> [%expr Unix.sleep [%e eint ~loc x]]
 
   (*------------------- DECL GENRATION ---------------------------*)

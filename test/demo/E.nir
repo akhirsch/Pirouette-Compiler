@@ -8,7 +8,7 @@ wait := print "E waiting on N..." "waiting";
 nap := sleep 1;
 inbox := recv string from n;
 nap := sleep 1;
-received := print "E received from n" "waiting";
+received := print "E received from N" "waiting";
 
 nap := sleep 1;
 sending := print "E sending to L..." "sending";

@@ -17,4 +17,4 @@ nap := sleep 1;
 succ := print "D send to J sucessful!" "sending";
 
 fin := recv string from a;
-fin2 := print" [D] Complete!" "done";
+fin2 := print "[D] Complete!" "done";
