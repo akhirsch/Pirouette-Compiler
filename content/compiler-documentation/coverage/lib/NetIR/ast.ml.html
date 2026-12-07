@@ -189,8 +189,6 @@
 <a id="L165"></a><span > </span>
 <a id="L166"></a><span > </span>
 <a id="L167"></a><span > </span>
-<a id="L168"></a><span > </span>
-<a id="L169"></a><span > </span>
 </pre>
       </div>
       <div id="text-layer">
@@ -362,8 +360,6 @@
 <a href="#L165">165</a>
 <a href="#L166">166</a>
 <a href="#L167">167</a>
-<a href="#L168">168</a>
-<a href="#L169">169</a>
 </pre>
 <pre><code class="ocaml">module type AST = sig
   type m
@@ -444,7 +440,6 @@
     | DefnDecl of m * name * pattern list * expr
     | ImportDecl of m * name
     | VariantDecl of m * name * (name * typ list * typ) list
-    | ForeignDecl of m * name * name * typ
 
   type program = decl list
 end
@@ -528,7 +523,6 @@ module MkAST (M : Metainfo.Meta.Metainfo) = struct
     | DefnDecl of M.t * name * pattern list * expr
     | ImportDecl of M.t * name
     | VariantDecl of M.t * name * (name * typ list * typ) list
-    | ForeignDecl of M.t * name * name * typ
 
   type program = decl list
 end

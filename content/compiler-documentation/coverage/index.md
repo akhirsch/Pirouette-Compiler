@@ -8,13 +8,13 @@ weight = 1
   <head>
     <meta charset="utf-8"/>
     <title>Coverage report</title>
-    <meta name="description" content="69.71% coverage overall"/>
+    <meta name="description" content="70.17% coverage overall"/>
     <link rel="stylesheet" type="text/css" href="coverage.css"/>
   </head>
   <body>
     <div id="header">
       <h1>Coverage report</h1>
-      <h2>69.71%</h2>
+      <h2>70.17%</h2>
     </div>
     <div id="files">
       <div>
@@ -46,9 +46,9 @@ weight = 1
       </div>
       <div>
         <span class="meter">
-          <span class="covered" style="width: 94%"></span>
+          <span class="covered" style="width: 96%"></span>
         </span>
-        <span class="percentage">94% <span class="stats">(398 / 420)</span></span>
+        <span class="percentage">96% <span class="stats">(398 / 411)</span></span>
         <a href="lib/NetIR/dot_ast.ml.html">
           <span class="dirname">lib/NetIR/</span>dot_ast.ml
         </a>
@@ -57,7 +57,7 @@ weight = 1
         <span class="meter">
           <span class="covered" style="width: 89%"></span>
         </span>
-        <span class="percentage">89% <span class="stats">(102 / 114)</span></span>
+        <span class="percentage">89% <span class="stats">(101 / 113)</span></span>
         <a href="lib/NetIR/lexer.ml.html">
           <span class="dirname">lib/NetIR/</span>lexer.ml
         </a>
@@ -66,7 +66,7 @@ weight = 1
         <span class="meter">
           <span class="covered" style="width: 100%"></span>
         </span>
-        <span class="percentage">100% <span class="stats">(54 / 54)</span></span>
+        <span class="percentage">100% <span class="stats">(53 / 53)</span></span>
         <a href="lib/NetIR/nometa.ml.html">
           <span class="dirname">lib/NetIR/</span>nometa.ml
         </a>
@@ -75,7 +75,7 @@ weight = 1
         <span class="meter">
           <span class="covered" style="width: 84%"></span>
         </span>
-        <span class="percentage">84% <span class="stats">(126 / 149)</span></span>
+        <span class="percentage">84% <span class="stats">(123 / 146)</span></span>
         <a href="lib/NetIR/ocamlgen.ml.html">
           <span class="dirname">lib/NetIR/</span>ocamlgen.ml
         </a>
@@ -93,7 +93,7 @@ weight = 1
         <span class="meter">
           <span class="covered" style="width: 54%"></span>
         </span>
-        <span class="percentage">54% <span class="stats">(775 / 1427)</span></span>
+        <span class="percentage">54% <span class="stats">(756 / 1390)</span></span>
         <a href="lib/NetIR/parser.ml.html">
           <span class="dirname">lib/NetIR/</span>parser.ml
         </a>
@@ -102,7 +102,7 @@ weight = 1
         <span class="meter">
           <span class="covered" style="width: 95%"></span>
         </span>
-        <span class="percentage">95% <span class="stats">(139 / 145)</span></span>
+        <span class="percentage">95% <span class="stats">(137 / 143)</span></span>
         <a href="lib/NetIR/prettyprint.ml.html">
           <span class="dirname">lib/NetIR/</span>prettyprint.ml
         </a>

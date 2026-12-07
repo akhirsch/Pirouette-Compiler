@@ -116,9 +116,6 @@
 <a id="L92"></a><span > </span>
 <a id="L93"></a><span > </span>
 <a id="L94"></a><span class="visited"> </span>
-<a id="L95"></a><span > </span>
-<a id="L96"></a><span > </span>
-<a id="L97"></a><span class="visited"> </span>
 </pre>
       </div>
       <div id="text-layer">
@@ -217,9 +214,6 @@
 <a href="#L92">92</a>
 <a href="#L93">93</a>
 <a href="#L94">94</a>
-<a href="#L95">95</a>
-<a href="#L96">96</a>
-<a href="#L97">97</a>
 </pre>
 <pre><code class="ocaml">open Ast
 include MkAST (Metainfo.Meta.TrivInfo)
@@ -232,7 +226,7 @@ let floatty = FloatTy ()
 let charty = CharTy ()
 let stringty = StringTy ()
 let boolty = BoolTy ()
-let funty t1 t2 = <span data-count="12">F</span>unTy ((), t1, t2)
+let funty t1 t2 = <span data-count="6">F</span>unTy ((), t1, t2)
 let locty ls = <span data-count="9">L</span>ocTy ((), List.ma<span data-count="9">p</span> (fun s -&gt; <span data-count="9">(</span>(), s)) ls)
 
 (* Pattern smart constructor *)
@@ -312,9 +306,6 @@ let typedecl x t = <span data-count="6">T</span>ypeDecl ((), ((), x), t)
 let typealiasdecl x t = <span data-count="15">T</span>ypeAliasDecl ((), ((), x), t)
 let defndecl x p e = <span data-count="15">D</span>efnDecl ((), ((), x), p, e)
 let importdecl x = <span data-count="6">I</span>mportDecl ((), ((), x))
-
-let foreign_decl in_name ext_name t =
-  <span data-count="6">F</span>oreignDecl ((), ((), in_name), ((), ext_name), t)
 
 let variantdecl x conses =
   <span data-count="30">V</span>ariantDecl ((), ((), x), List.ma<span data-count="30">p</span> (fun (s, l, t) -&gt; <span data-count="27">(</span>((), s), l, t)) conses)

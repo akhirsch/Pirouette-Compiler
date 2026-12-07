@@ -293,27 +293,27 @@ let rec replace_expr_constructor constructor_names (ast : M.expr) : M.expr =
 (* Any expression that doesn't itself contain an expression needs no processing.*)
 
 let replace_decl_constructor constructor_names ast =
-  <span data-count="85">m</span>atch ast with
+  <span data-count="84">m</span>atch ast with
   | <span data-count="60">M</span>.DefnDecl (m, name, ps, e) -&gt;
       M.DefnDecl
         ( m,
           name,
           List.ma<span data-count="60">p</span> (replace_pat_constructo<span data-count="60">r</span> constructor_names) ps,
           replace_expr_constructo<span data-count="60">r</span> constructor_names e )
-  | <span data-count="25">x</span> -&gt; x
+  | <span data-count="24">x</span> -&gt; x
 (* DefnDecls are the only decl nodes that contain patterns and expressions. We are only modifying patterns and expression
       (as expressions can contain patterns), so we return all other nodes unchanged. *)
 
 let decl_collect = function
   | <span data-count="8">M</span>.VariantDecl (_, _, var_decls) -&gt;
       List.fold_left (fun acc ((_, name), _, _) -&gt; <span data-count="10">n</span>ame :: acc) [] var_decls
-  | <span data-count="77">_</span> -&gt; []
+  | <span data-count="76">_</span> -&gt; []
 
 let process_parsed_ast (ast : M.decl list) =
-  <span data-count="80">l</span>et constructor_names =
-    List.fold_left (fun acc y -&gt; <span data-count="85">d</span>ecl_collec<span data-count="85">t</span> y @ acc) [] ast
+  <span data-count="79">l</span>et constructor_names =
+    List.fold_left (fun acc y -&gt; <span data-count="84">d</span>ecl_collec<span data-count="84">t</span> y @ acc) [] ast
   in
-  <span data-count="80">L</span>ist.map (replace_decl_constructo<span data-count="80">r</span> constructor_names) ast
+  <span data-count="79">L</span>ist.map (replace_decl_constructo<span data-count="79">r</span> constructor_names) ast
 </code></pre>
       </div>
     </div>
