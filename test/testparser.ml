@@ -625,7 +625,19 @@ let var_decl_long_type_test _ =
       ()
   | _ ->
       assert_failure
-        "VariantDecl with many types on one constructor did nor parse."
+        "VariantDecl with many types on one constructor did not parse."
+
+let foreigdecl_test _ =
+  let program_text = "foreign my_print := print_endline : string -> unit" in
+  match program_of_text program_text with
+    | [ForeignDecl (_, (_, "my_print"), (_, "print_endline"), FunTy (_, StringTy _, UnitTy _))] -> ()
+    | _ -> assert_failure "ForeignDecl did not parse"
+
+let foreign_module_test _ =
+  let program_text = "foreign streq := String.equals : string -> string -> bool" in
+  match program_of_text program_text with
+    | [ForeignDecl (_, (_, "streq"), (_, "String.equals"), FunTy (_, StringTy _, FunTy (_, StringTy _, BoolTy _)))] -> ()
+    | _ -> assert_failure "ForeignDecl did not parse"
 
 let decl_suite =
   [
@@ -639,6 +651,7 @@ let decl_suite =
     "VariantDecl single" >:: var_decl_single_test;
     "VariantDecl multi" >:: var_decl_multi_test;
     "VariandDecl many types" >:: var_decl_long_type_test;
+    "ForeignDecl" >:: foreigdecl_test;
   ]
 
 (* -- MISC TESTS -- *)
