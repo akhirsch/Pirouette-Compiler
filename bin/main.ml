@@ -9,13 +9,14 @@ let _PLACEHOLDER = fun a -> a
 let usage_msg =
   "pirouette [<file> | -input <input_string>] [-o <output>] [--pretty]"
 
-let verbose = ref false
+(* let verbose = ref false *)
 let pretty = ref false
 let dot = ref false
 let input_filename = ref None
 let input_string = ref ""
 let output_file = ref ""
-let loc_name = ref ""
+let dummy_name = ref ""
+let eio_name = ref ""
 
 let get_file filename =
   (*we only want to allow for one file*)
@@ -25,8 +26,8 @@ let get_file filename =
 
 let speclist =
   [
-    ("-v", Arg.Set verbose, "Output debug information");
-    ("--verbose", Arg.Set verbose, "Output debug information");
+    (* ("-v", Arg.Set verbose, "Output debug information"); *)
+    (* ("--verbose", Arg.Set verbose, "Output debug information"); *)
     ("-i", Arg.Set_string input_string, "Input string of code");
     ("--input", Arg.Set_string input_string, "Input string of code");
     ("-o", Arg.Set_string output_file, "Set output file name");
@@ -35,8 +36,10 @@ let speclist =
     ("--pretty", Arg.Set pretty, "Pretty-print output");
     ("-d", Arg.Set dot, "Output DOT code");
     ("--dot", Arg.Set dot, "Output DOT code");
-    ("-l", Arg.Set_string loc_name, "Set program location name");
-    ("--location", Arg.Set_string loc_name, "Set program location name");
+    ("-m", Arg.Set_string dummy_name, "Use the dummy backend");
+    ("--dummy", Arg.Set_string dummy_name, "Use the dummy backend");
+    ("-e", Arg.Set_string eio_name, "Use the eio backend");
+    ("--eio", Arg.Set_string eio_name, "Use the eio backend");
   ]
 
 let parse lexbuf = Netir.Parser.program Netir.Lexer.read lexbuf
@@ -48,11 +51,17 @@ let compiler_output ast =
   if !pretty then prettify ast
   else if !dot then get_dot ast
   else
-    match !loc_name with
-    | "" -> failwith "Ocamlgen requires location name to be provided"
-    | _ ->
-        let ocaml_prog = Ocamlgen.program_gen !loc_name (get_decls ast) in
-        Ppxlib.Pprintast.string_of_structure ocaml_prog
+    match !dummy_name with
+    | "" -> (
+        match !eio_name with
+        | "" -> failwith "Backends requires location name to be provided"
+        | _ -> failwith "eio backend not currently implemented")
+    | _ -> (
+        match !eio_name with
+        | "" ->
+            let ocaml_prog = Ocamlgen.program_gen !dummy_name (get_decls ast) in
+            Ppxlib.Pprintast.string_of_structure ocaml_prog
+        | _ -> failwith "Cannot use multiple backends at once")
 
 let run_compiler ast =
   (*If the --pretty flag was given, output the pretty printed code instead of the generated ocaml.*)
