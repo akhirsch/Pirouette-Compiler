@@ -1,6 +1,6 @@
 Choose prints to stdout:
 
-  $ dune exec pirc -- -d cram_programs/choose.pir
+  $ dune exec pirc -- -d cram_programs/choose.netir
   digraph G {
   n0 [label="EmulatedLocDecl [: 1:0--1:23]"];
   n0 -> n1;
@@ -26,7 +26,7 @@ Choose prints to stdout:
 
 Multi_loc prints to stdout:
 
-  $ dune exec pirc -- -d cram_programs/multi_loc.pir
+  $ dune exec pirc -- -d cram_programs/multi_loc.netir
   digraph G {
   n0 [label="EmulatedLocDecl [: 1:0--1:23]"];
   n0 -> n1;
@@ -68,7 +68,7 @@ Multi_loc prints to stdout:
 
 Recv prints to stdout:
 
-  $ dune exec pirc -- -d cram_programs/recv.pir
+  $ dune exec pirc -- -d cram_programs/recv.netir
   digraph G {
   n0 [label="EmulatedLocDecl [: 1:0--1:23]"];
   n0 -> n1;
@@ -92,7 +92,7 @@ Recv prints to stdout:
 
 Send prints to stdout:
 
-  $ dune exec pirc -- -d cram_programs/send.pir
+  $ dune exec pirc -- -d cram_programs/send.netir
   digraph G {
   n0 [label="EmulatedLocDecl [: 1:0--1:23]"];
   n0 -> n1;

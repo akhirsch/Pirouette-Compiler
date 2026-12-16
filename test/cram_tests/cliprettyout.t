@@ -1,13 +1,13 @@
 Choose prints to stdout:
 
-  $ dune exec pirc -- -p cram_programs/choose.pir
+  $ dune exec pirc -- -p cram_programs/choose.netir
   emulated location Alice
   emulated location Bob
   a := choose [L] for Alice;
 
 Multi_loc prints to stdout:
 
-  $ dune exec pirc -- -p cram_programs/multi_loc.pir
+  $ dune exec pirc -- -p cram_programs/multi_loc.netir
   emulated location Alice
   emulated location Bob
   emulated location Carol
@@ -16,14 +16,14 @@ Multi_loc prints to stdout:
 
 Recv prints to stdout:
 
-  $ dune exec pirc -- -p cram_programs/recv.pir
+  $ dune exec pirc -- -p cram_programs/recv.netir
   emulated location Alice
   emulated location Bob
   a := recv int from Alice;
 
 Send prints to stdout:
 
-  $ dune exec pirc -- -p cram_programs/send.pir
+  $ dune exec pirc -- -p cram_programs/send.netir
   emulated location Alice
   emulated location Bob
   a := send 3 to Alice;

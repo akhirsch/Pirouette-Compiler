@@ -1,6 +1,6 @@
 Choose prints to stdin:
 
-  $ dune exec pirc -- -p cram_programs/choose.pir -o ./choose
+  $ dune exec pirc -- -p cram_programs/choose.netir -o ./choose
   $ cat ./choose
   emulated location Alice
   emulated location Bob
@@ -8,7 +8,7 @@ Choose prints to stdin:
 
 Multi_loc prints to stdin:
 
-  $ dune exec pirc -- -p cram_programs/multi_loc.pir -o ./multi_loc
+  $ dune exec pirc -- -p cram_programs/multi_loc.netir -o ./multi_loc
   $ cat ./multi_loc
   emulated location Alice
   emulated location Bob
@@ -18,7 +18,7 @@ Multi_loc prints to stdin:
 
 Recv prints to stdin:
 
-  $ dune exec pirc -- -p cram_programs/recv.pir -o ./recv
+  $ dune exec pirc -- -p cram_programs/recv.netir -o ./recv
   $ cat ./recv
   emulated location Alice
   emulated location Bob
@@ -26,7 +26,7 @@ Recv prints to stdin:
 
 Send prints to stdin:
 
-  $ dune exec pirc -- -p cram_programs/send.pir -o ./send
+  $ dune exec pirc -- -p cram_programs/send.netir -o ./send
   $ cat ./send
   emulated location Alice
   emulated location Bob
