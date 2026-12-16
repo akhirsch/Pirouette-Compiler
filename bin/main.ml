@@ -43,7 +43,7 @@ let speclist =
     ("--eio", Arg.Set_string eio_name, "Use the eio backend");
   ]
 
-(* Helper functions for handling asts *) 
+(* Helper functions for handling asts *)
 let parse lexbuf = Netir.Parser.program Netir.Lexer.read lexbuf
 let get_decls ast = Netir.Parsed_ast_processing.process_parsed_ast ast
 let prettify ast = Prettyprint.prettify_prog (get_decls ast)
@@ -109,9 +109,7 @@ let () =
       match !input_string with
       | "" ->
           (* Extract text from file *)
-          let content =
-            In_channel.with_open_text infile In_channel.input_all
-          in
+          let content = In_channel.with_open_text infile In_channel.input_all in
           run_compiler_with_error_messaging (Lexing.from_string content)
       | _ ->
           failwith
