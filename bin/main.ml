@@ -9,6 +9,7 @@ let _PLACEHOLDER = fun a -> a
 let usage_msg =
   "pirouette [<file> | -input <input_string>] [-o <output>] [--pretty]"
 
+(* Variables for different parts of pirouette *)
 (* let verbose = ref false *)
 let pretty = ref false
 let dot = ref false
@@ -42,15 +43,18 @@ let speclist =
     ("--eio", Arg.Set_string eio_name, "Use the eio backend");
   ]
 
+(* Helper functions for handling asts *) 
 let parse lexbuf = Netir.Parser.program Netir.Lexer.read lexbuf
 let get_decls ast = Netir.Parsed_ast_processing.process_parsed_ast ast
 let prettify ast = Prettyprint.prettify_prog (get_decls ast)
 let get_dot ast = DotAST.generate_dot_code Meta.string_of_mi (get_decls ast)
 
 let compiler_output ast =
-  if !pretty then prettify ast
-  else if !dot then get_dot ast
+  (* Different outputs are orthogonal, only one can be used at once *)
+  if !pretty then prettify ast (* Output pretty printed code *)
+  else if !dot then get_dot ast (* Output code as a dot graph *)
   else
+    (* Use backends to output ocaml code *)
     match !dummy_name with
     | "" -> (
         match !eio_name with
@@ -64,10 +68,9 @@ let compiler_output ast =
         | _ -> failwith "Cannot use multiple backends at once")
 
 let run_compiler ast =
-  (*If the --pretty flag was given, output the pretty printed code instead of the generated ocaml.*)
   let output = compiler_output ast in
   match !output_file with
-  (*change output_file to an output stream, stdout for default*)
+  (* Change output_file to an output stream, stdout for default *)
   | "" -> print_string output
   | f ->
       let output_in_folder = f in
@@ -76,6 +79,7 @@ let run_compiler ast =
       close_out oc
 
 let run_compiler_with_error_messaging (lexbuf : lexbuf) =
+  (* Test ast for errors, run if none *)
   match parse lexbuf with
   | exception Netir.Parser.Error ->
       let position = lexbuf.Lexing.lex_curr_p in
@@ -92,19 +96,21 @@ let run_compiler_with_error_messaging (lexbuf : lexbuf) =
         msg
   | ast -> run_compiler ast
 
+(* Main functionality *)
 let () =
+  (* Get input filename (if it exists) *)
   Arg.parse speclist get_file usage_msg;
-  (* Main functionality here *)
   match !input_filename with
   | None -> (
       match !input_string with
       | "" -> failwith "missing input file"
-      | _input -> run_compiler_with_error_messaging (Lexing.from_string _input))
-  | Some _infile -> (
+      | input -> run_compiler_with_error_messaging (Lexing.from_string input))
+  | Some infile -> (
       match !input_string with
       | "" ->
+          (* Extract text from file *)
           let content =
-            In_channel.with_open_text _infile In_channel.input_all
+            In_channel.with_open_text infile In_channel.input_all
           in
           run_compiler_with_error_messaging (Lexing.from_string content)
       | _ ->
