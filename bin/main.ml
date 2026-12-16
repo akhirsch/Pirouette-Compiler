@@ -39,16 +39,12 @@ let speclist =
     ("--location", Arg.Set_string loc_name, "Set program location name");
   ]
 
-let get_decls lexbuf =
-  let returned = Netir.Parser.program Netir.Lexer.read lexbuf in
-  Netir.Parsed_ast_processing.process_parsed_ast returned
+let parse lexbuf = Netir.Parser.program Netir.Lexer.read lexbuf
+let get_decls ast = Netir.Parsed_ast_processing.process_parsed_ast ast
+let prettify ast = Prettyprint.prettify_prog (get_decls ast)
+let get_dot ast = DotAST.generate_dot_code Meta.string_of_mi (get_decls ast)
 
-let prettify lexbuf = Prettyprint.prettify_prog (get_decls lexbuf)
-
-let get_dot lexbuf =
-  DotAST.generate_dot_code Meta.string_of_mi (get_decls lexbuf)
-
-let compiler_output (ast : lexbuf) =
+let compiler_output ast =
   if !pretty then prettify ast
   else if !dot then get_dot ast
   else
@@ -58,7 +54,7 @@ let compiler_output (ast : lexbuf) =
         let ocaml_prog = Ocamlgen.program_gen !loc_name (get_decls ast) in
         Ppxlib.Pprintast.string_of_structure ocaml_prog
 
-let run_compiler (ast : lexbuf) =
+let run_compiler ast =
   (*If the --pretty flag was given, output the pretty printed code instead of the generated ocaml.*)
   let output = compiler_output ast in
   match !output_file with
@@ -70,8 +66,8 @@ let run_compiler (ast : lexbuf) =
       output_string oc output;
       close_out oc
 
-let _run_compiler_with_error_messaging (lexbuf : lexbuf) =
-  match Netir.Parser.program Netir.Lexer.read lexbuf with
+let run_compiler_with_error_messaging (lexbuf : lexbuf) =
+  match parse lexbuf with
   | exception Netir.Parser.Error ->
       let position = lexbuf.Lexing.lex_curr_p in
       Printf.eprintf "Syntax error in %s at line %d, column %d: %s\n"
@@ -79,13 +75,13 @@ let _run_compiler_with_error_messaging (lexbuf : lexbuf) =
         (position.Lexing.pos_cnum - position.Lexing.pos_bol)
         (Lexing.lexeme lexbuf);
       exit 1
-  | _ -> run_compiler lexbuf
   | exception Netir.Lexer.SyntaxError msg ->
       let position = lexbuf.Lexing.lex_curr_p in
       Printf.eprintf "Lexer error at %s:%d:%d: %s\n" position.Lexing.pos_fname
         position.Lexing.pos_lnum
         (position.Lexing.pos_cnum - position.Lexing.pos_bol)
         msg
+  | ast -> run_compiler ast
 
 let () =
   Arg.parse speclist get_file usage_msg;
@@ -94,21 +90,14 @@ let () =
   | None -> (
       match !input_string with
       | "" -> failwith "missing input file"
-      | _input -> (
-          match !verbose with
-          | true ->
-              _run_compiler_with_error_messaging (Lexing.from_string _input)
-          | false -> run_compiler (Lexing.from_string _input)))
+      | _input -> run_compiler_with_error_messaging (Lexing.from_string _input))
   | Some _infile -> (
       match !input_string with
-      | "" -> (
+      | "" ->
           let content =
             In_channel.with_open_text _infile In_channel.input_all
           in
-          match !verbose with
-          | true ->
-              _run_compiler_with_error_messaging (Lexing.from_string content)
-          | false -> run_compiler (Lexing.from_string content))
+          run_compiler_with_error_messaging (Lexing.from_string content)
       | _ ->
           failwith
             "can't take an input file and an input string at the same time")

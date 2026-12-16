@@ -1,15 +1,15 @@
 Multi_loc_error results print:
 
-  $ dune exec pirc -- -p -v cram_programs/multi_loc_error.netir
+  $ dune exec pirc -- -p cram_programs/multi_loc_error.netir
   Syntax error in  at line 4, column 7: send
   [1]
 
 
-  $ dune exec pirc -- -d -v cram_programs/multi_loc_error.netir
+  $ dune exec pirc -- -d cram_programs/multi_loc_error.netir
   Syntax error in  at line 4, column 7: send
   [1]
 
-  $ dune exec pirc -- -p -v cram_programs/multi_loc_error.netir -o ./output
+  $ dune exec pirc -- -p cram_programs/multi_loc_error.netir -o ./output
   Syntax error in  at line 4, column 7: send
   [1]
   $ cat ./output
@@ -18,15 +18,15 @@ Multi_loc_error results print:
 
 Choose_error results print:
 
-  $ dune exec pirc -- -p -v cram_programs/choose_error.netir
+  $ dune exec pirc -- -p cram_programs/choose_error.netir
   Syntax error in  at line 3, column 8: choose
   [1]
 
-  $ dune exec pirc -- -d -v cram_programs/choose_error.netir
+  $ dune exec pirc -- -d cram_programs/choose_error.netir
   Syntax error in  at line 3, column 8: choose
   [1]
 
-  $ dune exec pirc -- -p -v cram_programs/choose_error.netir -o ./output
+  $ dune exec pirc -- -p cram_programs/choose_error.netir -o ./output
   Syntax error in  at line 3, column 8: choose
   [1]
   $ cat ./output
@@ -35,15 +35,15 @@ Choose_error results print:
 
 Send_error results print:
 
-  $ dune exec pirc -- -p -v cram_programs/send_error.netir
+  $ dune exec pirc -- -p cram_programs/send_error.netir
   Syntax error in  at line 2, column 14: location
   [1]
 
-  $ dune exec pirc -- -d -v cram_programs/send_error.netir
+  $ dune exec pirc -- -d cram_programs/send_error.netir
   Syntax error in  at line 2, column 14: location
   [1]
 
-  $ dune exec pirc -- -p -v cram_programs/send_error.netir -o ./output
+  $ dune exec pirc -- -p cram_programs/send_error.netir -o ./output
   Syntax error in  at line 2, column 14: location
   [1]
   $ cat ./output
