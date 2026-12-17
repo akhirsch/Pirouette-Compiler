@@ -189,42 +189,48 @@ let p0_prog =
         (call "print_endline"
            [
              call "String.cat"
-               [ stringlit "Starting with unsorted list: "; call "show" [ var "data" ] ];
+               [
+                 stringlit "Starting with unsorted list: ";
+                 call "show" [ var "data" ];
+               ];
            ]);
-
       (*P0 sends chunks*)
       defndecl "_send_P1" [] (send (chunk 1 (var "data")) "P1");
       defndecl "_send_P2" [] (send (chunk 2 (var "data")) "P2");
       defndecl "_send_P3" [] (send (chunk 3 (var "data")) "P3");
-
-
       (*P0 sorts its own chunk*)
       defndecl "_p0_sorting" []
         (call "print_endline"
            [
              call "String.cat"
-               [ stringlit "\nP0 sorting chunk: "; call "show" [ chunk 0 (var "data") ] ];
+               [
+                 stringlit "\nP0 sorting chunk: ";
+                 call "show" [ chunk 0 (var "data") ];
+               ];
            ]);
       defndecl "sorted_mine" [] (call "msort" [ chunk 0 (var "data") ]);
-
       (*P0 collects and sorts each other piece*)
       defndecl "sorted_p1" [] (recv intlist_ty "P1");
       defndecl "left_half" []
         (call "merge" [ var "sorted_mine"; var "sorted_p1" ]);
-
       defndecl "_p0_sorting_left" []
         (call "print_endline"
            [
              call "String.cat"
-               [ stringlit "\nP0 merging and sorting: "; call "show" [ var "left_half" ] ];
+               [
+                 stringlit "\nP0 merging and sorting: ";
+                 call "show" [ var "left_half" ];
+               ];
            ]);
       defndecl "right_half" [] (recv intlist_ty "P2");
-
       defndecl "_p0_sorting_right" []
         (call "print_endline"
            [
              call "String.cat"
-               [ stringlit "\nP0 recieved chunk from P2: "; call "show" [ var "left_half" ] ];
+               [
+                 stringlit "\nP0 recieved chunk from P2: ";
+                 call "show" [ var "left_half" ];
+               ];
            ]);
       defndecl "sorted" [] (call "merge" [ var "left_half"; var "right_half" ]);
       defndecl "_check_sorted" []
@@ -237,7 +243,10 @@ let p0_prog =
         (call "print_endline"
            [
              call "String.cat"
-               [ stringlit "P0 merged and sorted entire list: "; call "show" [ var "sorted" ] ];
+               [
+                 stringlit "P0 merged and sorted entire list: ";
+                 call "show" [ var "sorted" ];
+               ];
            ]);
     ]
 
@@ -250,7 +259,10 @@ let p1_prog =
         (call "print_endline"
            [
              call "String.cat"
-               [ stringlit "P1 sorting chunk and sending to P0: "; call "show" [ var "chunk" ] ];
+               [
+                 stringlit "P1 sorting chunk and sending to P0: ";
+                 call "show" [ var "chunk" ];
+               ];
            ]);
       defndecl "_send_P0" [] (send (call "msort" [ var "chunk" ]) "P0");
     ]
@@ -268,15 +280,18 @@ let p2_prog =
            ]);
       defndecl "sorted_mine" [] (call "msort" [ var "chunk" ]);
       defndecl "sorted_p3" [] (recv intlist_ty "P3");
-      defndecl "sorted_chunk" [] (call "merge" [ var "sorted_mine"; var "sorted_p3" ]);
+      defndecl "sorted_chunk" []
+        (call "merge" [ var "sorted_mine"; var "sorted_p3" ]);
       defndecl "_p2_sorting" []
         (call "print_endline"
            [
              call "String.cat"
-               [ stringlit "\nP2 sending sorted half to P0: "; call "show" [ var "sorted_chunk" ] ];
+               [
+                 stringlit "\nP2 sending sorted half to P0: ";
+                 call "show" [ var "sorted_chunk" ];
+               ];
            ]);
-      defndecl "_send_P0" []
-        (send (var "sorted_chunk") "P0");
+      defndecl "_send_P0" [] (send (var "sorted_chunk") "P0");
     ]
 
 (* P3: sorts its chunk and sends it to P2 *)
@@ -288,7 +303,10 @@ let p3_prog =
         (call "print_endline"
            [
              call "String.cat"
-               [ stringlit "P3 sorting chunk and sending to P2: "; call "show" [ var "chunk" ] ];
+               [
+                 stringlit "P3 sorting chunk and sending to P2: ";
+                 call "show" [ var "chunk" ];
+               ];
            ]);
       defndecl "_send_P2" [] (send (call "msort" [ var "chunk" ]) "P2");
     ]

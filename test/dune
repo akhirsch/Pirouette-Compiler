@@ -1,4 +1,11 @@
 (test
  (name test)
- (modules ocamlgen_test testpretty testparser test testdot testvmatching testeio)
+ (modules
+  ocamlgen_test
+  testpretty
+  testparser
+  test
+  testdot
+  testvmatching
+  testeio)
  (libraries ounit2 netir metainfo))

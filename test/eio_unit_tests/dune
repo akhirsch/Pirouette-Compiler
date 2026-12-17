@@ -8,7 +8,7 @@
 
 (executables
  (names mergesort choice ordering payloads mismatch)
- (modules  mergesort choice ordering payloads mismatch eio_test_helpers)
+ (modules mergesort choice ordering payloads mismatch eio_test_helpers)
  (libraries ppxlib pirc.netir pirc.eio_domains_backend)
  (preprocess
   (pps ppxlib.metaquot)))
