@@ -8,13 +8,13 @@ weight = 1
   <head>
     <meta charset="utf-8"/>
     <title>Coverage report</title>
-    <meta name="description" content="66.35% coverage overall"/>
+    <meta name="description" content="66.31% coverage overall"/>
     <link rel="stylesheet" type="text/css" href="coverage.css"/>
   </head>
   <body>
     <div id="header">
       <h1>Coverage report</h1>
-      <h2>66.35%</h2>
+      <h2>66.31%</h2>
     </div>
     <div id="files">
       <div>
@@ -91,9 +91,9 @@ weight = 1
       </div>
       <div>
         <span class="meter">
-          <span class="covered" style="width: 94%"></span>
+          <span class="covered" style="width: 95%"></span>
         </span>
-        <span class="percentage">94% <span class="stats">(65 / 69)</span></span>
+        <span class="percentage">95% <span class="stats">(60 / 63)</span></span>
         <a href="lib/NetIR/parsed_ast_processing.ml.html">
           <span class="dirname">lib/NetIR/</span>parsed_ast_processing.ml
         </a>
