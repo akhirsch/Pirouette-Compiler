@@ -7,28 +7,27 @@ module Ocamlgen = Netir.Ocamlgen.MkOcamlGen (Netir.Ast.PosInfo_AST)
 let _PLACEHOLDER = fun a -> a
 
 let usage_msg =
-  "pirouette [<file> | -input <input_string>] [-o <output>] [--pretty]"
+  "pirouette <name1> [<name2>] ... [--file <file> | --input <input_string>] \
+   [-m | -e | -p | -d] [-o <output>] [--pretty]"
 
 (* Variables for different parts of pirouette *)
 (* let verbose = ref false *)
 let pretty = ref false
 let dot = ref false
-let input_filename = ref None
+let input_filename = ref ""
 let input_string = ref ""
 let output_file = ref ""
-let dummy_name = ref ""
-let eio_name = ref ""
-
-let get_file filename =
-  (*we only want to allow for one file*)
-  match !input_filename with
-  | None -> input_filename := Some filename
-  | Some _ -> raise (Arg.Bad "only one input file allowed")
+let loc_names = ref []
+let dummy = ref false
+let eio = ref false
+let get_loc_names locations = loc_names := locations :: !loc_names
 
 let speclist =
   [
     (* ("-v", Arg.Set verbose, "Output debug information"); *)
     (* ("--verbose", Arg.Set verbose, "Output debug information"); *)
+    ("-f", Arg.Set_string input_filename, "Input filename");
+    ("--file", Arg.Set_string input_filename, "Input filename");
     ("-i", Arg.Set_string input_string, "Input string of code");
     ("--input", Arg.Set_string input_string, "Input string of code");
     ("-o", Arg.Set_string output_file, "Set output file name");
@@ -37,10 +36,10 @@ let speclist =
     ("--pretty", Arg.Set pretty, "Pretty-print output");
     ("-d", Arg.Set dot, "Output DOT code");
     ("--dot", Arg.Set dot, "Output DOT code");
-    ("-m", Arg.Set_string dummy_name, "Use the dummy backend");
-    ("--dummy", Arg.Set_string dummy_name, "Use the dummy backend");
-    ("-e", Arg.Set_string eio_name, "Use the eio backend");
-    ("--eio", Arg.Set_string eio_name, "Use the eio backend");
+    ("-m", Arg.Set dummy, "Use the dummy backend");
+    ("--dummy", Arg.Set dummy, "Use the dummy backend");
+    ("-e", Arg.Set eio, "Use the eio backend");
+    ("--eio", Arg.Set eio, "Use the eio backend");
   ]
 
 (* Helper functions for handling asts *)
@@ -49,23 +48,30 @@ let get_decls ast = Netir.Parsed_ast_processing.process_parsed_ast ast
 let prettify ast = Prettyprint.prettify_prog (get_decls ast)
 let get_dot ast = DotAST.generate_dot_code Meta.string_of_mi (get_decls ast)
 
+(* Run backends *)
+let rec run_dummy names ast =
+  match names with
+  | [] -> []
+  | h :: t -> Ocamlgen.program_gen h (get_decls ast) :: run_dummy t ast
+
 let compiler_output ast =
   (* Different outputs are orthogonal, only one can be used at once *)
   if !pretty then prettify ast (* Output pretty printed code *)
   else if !dot then get_dot ast (* Output code as a dot graph *)
-  else
+  else if
     (* Use backends to output ocaml code *)
-    match !dummy_name with
-    | "" -> (
-        match !eio_name with
-        | "" -> failwith "Backends requires location name to be provided"
-        | _ -> failwith "eio backend not currently implemented")
-    | _ -> (
-        match !eio_name with
-        | "" ->
-            let ocaml_prog = Ocamlgen.program_gen !dummy_name (get_decls ast) in
-            Ppxlib.Pprintast.string_of_structure ocaml_prog
-        | _ -> failwith "Cannot use multiple backends at once")
+    !dummy
+  then
+    if !eio then failwith "Cannot use multiple backends at once"
+    else
+      let ocaml_progs = run_dummy !loc_names (get_decls ast) in
+      match ocaml_progs with
+      | [] -> failwith "Backend requires location names"
+      | _ :: _ ->
+          String.concat ""
+            (List.map Ppxlib.Pprintast.string_of_structure ocaml_progs)
+  else if !eio then failwith "eio backend not currently implemented"
+  else failwith "Backends require location names to be provided"
 
 let run_compiler ast =
   let output = compiler_output ast in
@@ -99,13 +105,13 @@ let run_compiler_with_error_messaging (lexbuf : lexbuf) =
 (* Main functionality *)
 let () =
   (* Get input filename (if it exists) *)
-  Arg.parse speclist get_file usage_msg;
+  Arg.parse speclist get_loc_names usage_msg;
   match !input_filename with
-  | None -> (
+  | "" -> (
       match !input_string with
       | "" -> failwith "missing input file"
       | input -> run_compiler_with_error_messaging (Lexing.from_string input))
-  | Some infile -> (
+  | infile -> (
       match !input_string with
       | "" ->
           (* Extract text from file *)

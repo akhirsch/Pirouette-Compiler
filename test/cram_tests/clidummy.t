@@ -1,6 +1,6 @@
 Choose prints to stdin:
 
-  $ dune exec pirc -- cram_programs/choose.netir -m "Alice" -o ./choose
+  $ dune exec pirc -- "Alice" -f cram_programs/choose.netir -m -o ./choose
   $ cat ./choose
   let pir_me = Pir_Alice
   type pir_emulated_location =
@@ -10,7 +10,7 @@ Choose prints to stdin:
 
 Multi_loc prints to stdin:
 
-  $ dune exec pirc -- cram_programs/multi_loc.netir -m "Alice" -o ./multi_loc
+  $ dune exec pirc -- "Alice" -f cram_programs/multi_loc.netir -m -o ./multi_loc
   $ cat ./multi_loc
   let pir_me = Pir_Alice
   type pir_emulated_location =
@@ -22,7 +22,7 @@ Multi_loc prints to stdin:
 
 Recv prints to stdin:
 
-  $ dune exec pirc -- cram_programs/recv.netir -m "Alice" -o ./recv
+  $ dune exec pirc -- "Alice" -f cram_programs/recv.netir -m -o ./recv
   $ cat ./recv
   let pir_me = Pir_Alice
   type pir_emulated_location =
@@ -34,7 +34,7 @@ Recv prints to stdin:
 
 Send prints to stdin:
 
-  $ dune exec pirc -- cram_programs/send.netir -m "Alice" -o ./send
+  $ dune exec pirc -- "Alice" -f cram_programs/send.netir -m -o ./send
   $ cat ./send
   let pir_me = Pir_Alice
   type pir_emulated_location =
