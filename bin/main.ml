@@ -22,6 +22,7 @@ let dummy = ref false
 let eio = ref false
 let get_loc_names locations = loc_names := locations :: !loc_names
 
+(* Flags that can be given by user *)
 let speclist =
   [
     (* ("-v", Arg.Set verbose, "Output debug information"); *)
@@ -68,6 +69,7 @@ let compiler_output ast =
       match ocaml_progs with
       | [] -> failwith "Backend requires location names"
       | _ :: _ ->
+          (* Combine all outputs into a single string *)
           String.concat ""
             (List.map Ppxlib.Pprintast.string_of_structure ocaml_progs)
   else if !eio then failwith "eio backend not currently implemented"
@@ -102,16 +104,18 @@ let run_compiler_with_error_messaging (lexbuf : lexbuf) =
         msg
   | ast -> run_compiler ast
 
-(* Main functionality *)
+(* Entrance point *)
 let () =
-  (* Get input filename (if it exists) *)
+  (* Get location names (if they exist) *)
   Arg.parse speclist get_loc_names usage_msg;
   match !input_filename with
   | "" -> (
+      (* Attempt to use string given as input *)
       match !input_string with
       | "" -> failwith "missing input file"
       | input -> run_compiler_with_error_messaging (Lexing.from_string input))
   | infile -> (
+      (* Use given filename *)
       match !input_string with
       | "" ->
           (* Extract text from file *)
