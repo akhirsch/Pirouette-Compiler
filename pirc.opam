@@ -16,6 +16,8 @@ depends: [
   "ounit2" {with-test}
   "ocamlformat" {>= "0.29.0" & dev}
   "mdx" {with-test}
+  "eio" {with-test}
+  "eio_main" {with-test}
   "odoc" {with-doc}
 ]
 build: [
