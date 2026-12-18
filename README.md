@@ -19,44 +19,28 @@ dune test
 ## Build and execute
 
 ```sh
-dune exec pirc -- [options] <file>
+dune exec pirc -- -f <file> [options]
 ```
 
 if it has been installed by `dune install` you can run it directly:
 
 ```sh
-pirc [options] <file>
+pirc -f <file> [options]
 ``` 
 
 E.g.:
 
 ```sh
 cd examples
-dune exec pirc -- -ast-dump json ex1.pir
-pirc -ast-dump json ex2.pir
+dune exec pirc -- -f ex1.pir --pretty
+pirc -f ex2.pir --pretty
 ```
 
-Then `pirc` will parse the file and dump the ASTs to the current directory (in pretty-printed format by default).
+Then `pirc` will parse the file and dump the ASTs to the current directory in pretty-printed format.
 
 ## Options
 
-- `-ast-dump <pprint|json>`: Dump the AST in pretty-printed (*default*) or JSON format.
-
-- `-msg-backend <domain|http|mpi>`: Specify the backend for parallel execution. `domain` (*default*) for [Domain(thread)-based parallelism](https://ocaml.org/manual/parallelism.html); `http` uses the HTTP backend ; `mpi` uses the Message Passing Interface, often across multiple machines.
-
-- `-<pprint|json|dot>`: Dump the AST in pretty-printed or JSON format, or generate a [DOT](https://graphviz.org/doc/info/lang.html) file for AST visualization.
-
-- use `-` to read the source code from `stdin`. E.g.:
-
-```sh
-cat examples/ex1.pir | dune exec pirc -- -
-```
-
-- use `-o <file>` to write the output to a file. E.g.:
-
-```sh
-dune exec pirc -- -json examples/1.pir -o out
-```
+Options are detailed in the [Documentation Site](https://akhirsch.science/Pirouette-Compiler/) (Not yet available in public deployment).
 
 ## Pipeline Testing
 
