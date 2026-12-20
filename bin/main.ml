@@ -1,55 +1,84 @@
 open Lexing
-
-module Prettyprint =
-  Netir.Prettyprint.MkPrettify (Netir.Ast.MkAST (Metainfo.Meta.PosInfo))
-(* Todo: ensure this is the correct module structure *)
-
-module Ocamlgen = struct end
-(* PLACEHOLDER: Once the ocamlgen has been implemented, this will be filled in *)
+module Prettyprint = Netir.Prettyprint.MkPrettify (Netir.Ast.PosInfo_AST)
+module Meta = Metainfo.Meta.PosInfo
+module DotAST = Netir.Dot_ast.MkDotAST (Netir.Ast.PosInfo_AST)
+module Ocamlgen = Netir.Ocamlgen.MkOcamlGen (Netir.Ast.PosInfo_AST)
 
 let _PLACEHOLDER = fun a -> a
 
 let usage_msg =
-  "pirouette [<file> | -input <input_string>] [-o <output>] [--pretty]"
+  "pirouette <name1> [<name2>] ... [--file <file> | --input <input_string>] \
+   [-m | -e | -p | -d] [-o <output>] [--pretty]"
 
-let verbose = ref false
+(* Variables for different parts of pirouette *)
+(* let verbose = ref false *)
 let pretty = ref false
-let input_filename = ref None
+let dot = ref false
+let input_filename = ref ""
 let input_string = ref ""
 let output_file = ref ""
+let loc_names = ref []
+let dummy = ref false
+let eio = ref false
+let get_loc_names locations = loc_names := locations :: !loc_names
 
-let get_file filename =
-  (*we only want to allow for one file*)
-  match !input_filename with
-  | None -> input_filename := Some filename
-  | Some _ -> raise (Arg.Bad "only one input file allowed")
-
+(* Flags that can be given by user *)
 let speclist =
   [
-    ("-v", Arg.Set verbose, "Output debug information");
-    ("--verbose", Arg.Set verbose, "Output debug information");
+    (* ("-v", Arg.Set verbose, "Output debug information"); *)
+    (* ("--verbose", Arg.Set verbose, "Output debug information"); *)
+    ("-f", Arg.Set_string input_filename, "Input filename");
+    ("--file", Arg.Set_string input_filename, "Input filename");
     ("-i", Arg.Set_string input_string, "Input string of code");
     ("--input", Arg.Set_string input_string, "Input string of code");
     ("-o", Arg.Set_string output_file, "Set output file name");
     ("--output", Arg.Set_string output_file, "Set output file name");
     ("-p", Arg.Set pretty, "Pretty-print output");
     ("--pretty", Arg.Set pretty, "Pretty-print output");
+    ("-d", Arg.Set dot, "Output DOT code");
+    ("--dot", Arg.Set dot, "Output DOT code");
+    ("-m", Arg.Set dummy, "Use the dummy backend");
+    ("--dummy", Arg.Set dummy, "Use the dummy backend");
+    ("-e", Arg.Set eio, "Use the eio backend");
+    ("--eio", Arg.Set eio, "Use the eio backend");
   ]
 
-let compiler_output (ast : lexbuf) =
-  if !pretty then Format.asprintf "Pretty Print Placeholder"
-    (* _PLACEHOLDER ast PLACEHOLDER: the function should be something like Prettyprint.pp_program *)
-  else
-    let _ocaml_ast = _PLACEHOLDER ast in
-    (*PLACEHOLDER: replace with something like Ocamlgen.generate_ocaml *)
-    Format.asprintf "Ocamlgen Placeholder"
-(*  "%a@." Ppxlib.Pprintast.structure ocaml_ast     <----- Insert this once ocamlgen is implemented *)
+(* Helper functions for handling asts *)
+let parse lexbuf = Netir.Parser.program Netir.Lexer.read lexbuf
+let get_decls ast = Netir.Parsed_ast_processing.process_parsed_ast ast
+let prettify ast = Prettyprint.prettify_prog (get_decls ast)
+let get_dot ast = DotAST.generate_dot_code Meta.string_of_mi (get_decls ast)
 
-let run_compiler (ast : lexbuf) =
-  (*If the --pretty flag was given, output the pretty printed code instead of the generated ocaml.*)
+(* Run backends *)
+let rec run_dummy names ast =
+  match names with
+  | [] -> []
+  | h :: t -> Ocamlgen.program_gen h (get_decls ast) :: run_dummy t ast
+
+let compiler_output ast =
+  (* Different outputs are orthogonal, only one can be used at once *)
+  if !pretty then prettify ast (* Output pretty printed code *)
+  else if !dot then get_dot ast (* Output code as a dot graph *)
+  else if
+    (* Use backends to output ocaml code *)
+    !dummy
+  then
+    if !eio then failwith "Cannot use multiple backends at once"
+    else
+      let ocaml_progs = run_dummy !loc_names (get_decls ast) in
+      match ocaml_progs with
+      | [] -> failwith "Backend requires location names"
+      | _ :: _ ->
+          (* Combine all outputs into a single string *)
+          String.concat ""
+            (List.map Ppxlib.Pprintast.string_of_structure ocaml_progs)
+  else if !eio then failwith "eio backend not currently implemented"
+  else failwith "Backends require location names to be provided"
+
+let run_compiler ast =
   let output = compiler_output ast in
   match !output_file with
-  (*change output_file to an output stream, stdout for default*)
+  (* Change output_file to an output stream, stdout for default *)
   | "" -> print_string output
   | f ->
       let output_in_folder = f in
@@ -57,37 +86,41 @@ let run_compiler (ast : lexbuf) =
       output_string oc output;
       close_out oc
 
-let _run_compiler_with_error_messaging (lexbuf : lexbuf) =
-  match _PLACEHOLDER (* Netir.Parser.prog Netir.Lexer.read *) lexbuf with
-  | ast -> run_compiler ast
-  | exception _placeholder (*Netir.Parser.Error*) ->
+let run_compiler_with_error_messaging (lexbuf : lexbuf) =
+  (* Test ast for errors, run if none *)
+  match parse lexbuf with
+  | exception Netir.Parser.Error ->
       let position = lexbuf.Lexing.lex_curr_p in
       Printf.eprintf "Syntax error in %s at line %d, column %d: %s\n"
         position.Lexing.pos_fname position.Lexing.pos_lnum
         (position.Lexing.pos_cnum - position.Lexing.pos_bol)
         (Lexing.lexeme lexbuf);
       exit 1
-(*Until we have these exceptions implemented, having multiple placeholders comes up as an unused match case error*)
-(* | exception placeholder (*Netir.Lexer.SyntaxError msg*) ->
+  | exception Netir.Lexer.SyntaxError msg ->
       let position = lexbuf.Lexing.lex_curr_p in
       Printf.eprintf "Lexer error at %s:%d:%d: %s\n" position.Lexing.pos_fname
         position.Lexing.pos_lnum
         (position.Lexing.pos_cnum - position.Lexing.pos_bol)
-        "Placeholder" msg *)
+        msg
+  | ast -> run_compiler ast
 
+(* Entrance point *)
 let () =
-  Arg.parse speclist get_file usage_msg;
-  (* Main functionality here *)
+  (* Get location names (if they exist) *)
+  Arg.parse speclist get_loc_names usage_msg;
   match !input_filename with
-  | None -> (
+  | "" -> (
+      (* Attempt to use string given as input *)
       match !input_string with
       | "" -> failwith "missing input file"
-      | _input ->
-          (*the flag "-input" allows the user to run the compiler on an input string of code*)
-          failwith "Input strings not yet implemented")
-  | Some _infile -> (
+      | input -> run_compiler_with_error_messaging (Lexing.from_string input))
+  | infile -> (
+      (* Use given filename *)
       match !input_string with
-      | "" -> failwith "Input files not yet implemented"
+      | "" ->
+          (* Extract text from file *)
+          let content = In_channel.with_open_text infile In_channel.input_all in
+          run_compiler_with_error_messaging (Lexing.from_string content)
       | _ ->
           failwith
             "can't take an input file and an input string at the same time")
