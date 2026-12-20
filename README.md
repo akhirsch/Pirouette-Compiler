@@ -40,7 +40,7 @@ Then `pirc` will parse the file and dump the ASTs to the current directory in pr
 
 ## Options
 
-Options are detailed in the [Documentation Site](https://akhirsch.science/Pirouette-Compiler/) (Not yet available in public deployment).
+Options are detailed in the [Documentation Site](https://akhirsch.science/Pirouette-Compiler/pirouette/command-line/).
 
 ## Pipeline Testing
 
