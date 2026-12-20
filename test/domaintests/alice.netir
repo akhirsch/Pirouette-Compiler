@@ -1,0 +1,20 @@
+emulated location Alice
+emulated location Bob
+
+ping := 42;
+
+sending := print_endline "Alice: sending 42 to Bob";
+
+sent := send ping to Bob;
+
+waiting := print_endline "Alice: waiting for Bob";
+
+pong := recv int from Bob;
+
+received := print_endline "Alice: received response from Bob";
+
+display := print_int pong;
+
+newline := print_endline "";
+
+correct := pong == (ping + 1);

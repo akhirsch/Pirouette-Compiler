@@ -7,6 +7,7 @@ let suite =
          "Ocaml Gen Tests" >::: Ocamlgen_test.suite;
          "Parser Tests" >::: Testparser.suite;
          "Dot Tests" >::: Testdot.suite;
+         "Eio Communication Generation Tests" >::: Testeio.suite;
          "Variant Matching" >::: Testvmatching.suite;
        ]
 
