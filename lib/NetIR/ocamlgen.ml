@@ -196,8 +196,8 @@ struct
   let decl_gen (me : string) (d : Net.decl) : structure_item =
     let expr_gen = expr_gen me in
     match d with
-    | Net.EmulatedLocDecl (_, (_, l), a) ->
-        (* Net.EmulatedLocDecl handles declarations of emulated locations *)
+    | Net.LocationDecl (_, (_, l), a) ->
+        (* Net.LocationDecl handles declarations of locations *)
         let location =
           match Net.Address.to_literal a with
           | None -> estring ~loc l
@@ -206,9 +206,9 @@ struct
         in
         [%stri
           let _ =
-            let _emulated_location = [%e location] in
+            let _location = [%e location] in
             ()]
-    (* Extract the emulated location name and generate a placeholder
+    (* Extract the location name and generate a placeholder
       binding, since the location declaration does not require any runtime behavior 
       Note: This branch does not actually create the location variant or initialize a participant
       We are  generating a placeholder declaration that evaluates to *)
@@ -294,25 +294,25 @@ struct
      [me] is the participant's name (ex "Alice") known at compile time
      [prog] is that participant's NetIR program *)
   let program_gen (me : string) (prog : Net.program) : structure =
-    (* Emulated locations are collected and declared as a single variant, so location
+    (* Locations are collected and declared as a single variant, so location
       calls elsewhere in the program can benefit from Ocaml's type checking. This allows
-      undeclared emulated locations to be caught as an error.*)
-    let emu_loc_delcs, inter_prog =
+      undeclared locations to be caught as an error.*)
+    let loc_decls, inter_prog =
       List.partition
-        (function Net.EmulatedLocDecl _ -> true | _ -> false)
+        (function Net.LocationDecl _ -> true | _ -> false)
         prog
     in
-    let emu_loc_variant =
-      if List.is_empty emu_loc_delcs then
+    let loc_variant =
+      if List.is_empty loc_decls then
         (* Without this catch, we may create an "empty" variant:
-          "type emulated_locations = |", which would cause an error *)
+          "type pir_location = |", which would cause an error *)
         []
       else
-        let emu_loc_variant_cases =
+        let loc_variant_cases =
           List.map
             (fun x ->
               match x with
-              | Net.EmulatedLocDecl (_, (_, id), _) ->
+              | Net.LocationDecl (_, (_, id), _) ->
                   constructor_declaration ~loc
                     ~name:(Located.mk ~loc ("Pir_" ^ id))
                     ~args:(Pcstr_tuple [])
@@ -321,14 +321,14 @@ struct
               | _ ->
                   failwith
                     "Partitioning function at the top of program_gen failed")
-            emu_loc_delcs
+            loc_decls
         in
         [
           pstr_type ~loc Recursive
             [
               type_declaration ~loc
-                ~name:(Located.mk ~loc "pir_emulated_location")
-                ~params:[] ~cstrs:[] ~kind:(Ptype_variant emu_loc_variant_cases)
+                ~name:(Located.mk ~loc "pir_location")
+                ~params:[] ~cstrs:[] ~kind:(Ptype_variant loc_variant_cases)
                 ~private_:Public ~manifest:None;
             ];
         ]
@@ -337,7 +337,7 @@ struct
        Inside [%e ...] [me] is this function's parameter (the real string)
        Everywhere else inside the quotes [me] is just text in the output *)
     let who_i_am =
-      if List.is_empty emu_loc_variant then []
+      if List.is_empty loc_variant then []
       else
         (* Generated: let pir_me = "Alice"
            Binds [me] so AmI checks like ("A" = me) compile *)
@@ -348,10 +348,10 @@ struct
       B.init me
         (List.filter_map
            (function
-             | Net.EmulatedLocDecl (_, (_, id), a) -> Some (id, a) | _ -> None)
-           emu_loc_delcs)
+             | Net.LocationDecl (_, (_, id), a) -> Some (id, a) | _ -> None)
+           loc_decls)
     in
     (* Header first (locations before `pir_me`, which uses them), then each
        translated declaration in program order. *)
-    emu_loc_variant @ who_i_am @ init @ List.map (decl_gen me) inter_prog
+    loc_variant @ who_i_am @ init @ List.map (decl_gen me) inter_prog
 end

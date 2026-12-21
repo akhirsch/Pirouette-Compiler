@@ -10,7 +10,7 @@ let loc = Location.none
 (* Returns the location type. We know in this backedn that locations are
    all member of the variant constructed in "who_i_am." Thus, we can simply
    return that variant as our type.*)
-let location_type _ = ptyp_var ~loc "pir_emulated_location"
+let location_type _ = ptyp_var ~loc "pir_location"
 
 (* Takes a location name as a string, and returns the corresponding constructor
    from our emmulated location variant.*)
@@ -70,7 +70,7 @@ let recv_label (me : string) (src : string) =
 (* Use of am_i: to check whether a given location matches 
     the participant (me) whose code is being generated *)
 let am_i (me : string) e =
-  (* Since locations are constructors fo the emulated declaration variant,
+  (* Since locations are constructors of the location declaration variant,
       we can check if some expression equals our own variant by matching on
       the argument to ami, and returning true if it matches the "me" 
       constructor.*)

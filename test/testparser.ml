@@ -546,8 +546,8 @@ let expr_suite =
 let emulated_loc_decl_test _ =
   let full_program_text = "emulated location test" in
   match program_of_text full_program_text with
-  | [ EmulatedLocDecl (_, (_, "test"), ()) ] -> ()
-  | _ -> assert_failure "EmulatedLocDecl did not parse"
+  | [ LocationDecl (_, (_, "test"), ()) ] -> ()
+  | _ -> assert_failure "LocationDecl did not parse"
 
 let emulated_loc_decl_address_test _ =
   let full_program_text = "emulated location test \"http://127.0.0.1:8000\"" in
@@ -556,7 +556,7 @@ let emulated_loc_decl_address_test _ =
       assert_equal ~printer:Fun.id
         "[: 1:23--1:46] 'http://127.0.0.1:8000': locations take no address"
         actual
-  | _ -> assert_failure "EmulatedLocDecl with an address was accepted"
+  | _ -> assert_failure "LocationDecl with an address was accepted"
 
 let type_decl_test _ =
   let full_program_text = "test : int" in
@@ -650,8 +650,8 @@ let var_decl_long_type_test _ =
 
 let decl_suite =
   [
-    "EmulatedLocDecl" >:: emulated_loc_decl_test;
-    "EmulatedLocDecl with address" >:: emulated_loc_decl_address_test;
+    "LocationDecl" >:: emulated_loc_decl_test;
+    "LocationDecl with address" >:: emulated_loc_decl_address_test;
     "TypeDecl" >:: type_decl_test;
     "TypeAliasDecl" >:: type_alias_decl_test;
     "Empty DefnDecl" >:: empty_defndecl_test;
@@ -747,26 +747,26 @@ module Http_tests = struct
 
   let program_of_text = Http.program_of_text
 
-  let emulated_loc_decl_test _ =
+  let location_decl_test _ =
     let full_program_text =
       "emulated location test \"http://127.0.0.1:8000\""
     in
     match program_of_text full_program_text with
-    | [ EmulatedLocDecl (_, (_, "test"), (apos, "127.0.0.1", 8000)) ] ->
+    | [ LocationDecl (_, (_, "test"), (apos, "127.0.0.1", 8000)) ] ->
         (* The address spans the string literal, quotes included *)
         assert_equal ~printer:Metainfo.Meta.PosInfo.string_of_mi
           { filename = ""; start = (1, 23); stop = (1, 46) }
           apos
-    | _ -> assert_failure "EmulatedLocDecl did not parse"
+    | _ -> assert_failure "LocationDecl did not parse"
 
   (* A single trailing '/' still doesn't give us a path *)
-  let emulated_loc_decl_trailing_slash_test _ =
+  let location_decl_trailing_slash_test _ =
     let full_program_text =
       "emulated location test \"http://localhost:8000/\""
     in
     match program_of_text full_program_text with
-    | [ EmulatedLocDecl (_, (_, "test"), (_, "localhost", 8000)) ] -> ()
-    | _ -> assert_failure "EmulatedLocDecl with a trailing '/' did not parse"
+    | [ LocationDecl (_, (_, "test"), (_, "localhost", 8000)) ] -> ()
+    | _ -> assert_failure "LocationDecl with a trailing '/' did not parse"
 
   (** Checks the declaration with `address` is rejected with `reason` *)
   let assert_invalid_address address reason _ =
@@ -837,15 +837,15 @@ module Http_tests = struct
           "[: 1:0--1:22] locations need an address of the form \
            http://<host>:<port>"
           actual
-    | _ -> assert_failure "EmulatedLocDecl without an address was accepted"
+    | _ -> assert_failure "LocationDecl without an address was accepted"
 
   let suite =
     [
-      "EmulatedLocDecl" >:: emulated_loc_decl_test;
-      "EmulatedLocDecl with trailing slash"
-      >:: emulated_loc_decl_trailing_slash_test;
-      "EmulatedLocDecl without address" >:: no_address_test;
-      "EmulatedLocDecl invalid address" >::: invalid_address_suite;
+      "LocationDecl" >:: location_decl_test;
+      "LocationDecl with trailing slash"
+      >:: location_decl_trailing_slash_test;
+      "LocationDecl without address" >:: no_address_test;
+      "LocationDecl invalid address" >::: invalid_address_suite;
     ]
 end
 

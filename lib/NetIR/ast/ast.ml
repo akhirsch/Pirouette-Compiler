@@ -1,4 +1,4 @@
-(** The address of an emulated location, which differs across backends. For
+(** The address of a location, which differs across backends. For
     instance, the dummy backend needs none, while the HTTP backend needs a host
     and port. *)
 module type Address = sig
@@ -23,7 +23,7 @@ module type AST = sig
   module Address : Address
 
   type address = m Address.t
-  (** The backend-specific address of an emulated location *)
+  (** The backend-specific address of a location *)
 
   type typ =
     | VarTy of m * name
@@ -94,8 +94,8 @@ module type AST = sig
     | AmI of m * expr
 
   type decl =
-    | EmulatedLocDecl of m * name * address
-      (* An emulated location with the given name and address *)
+    | LocationDecl of m * name * address
+      (* A location with the given name and address *)
     | TypeDecl of m * name * typ (* Declares the type of a program binding *)
     | TypeAliasDecl of m * name * typ
     | DefnDecl of m * name * pattern list * expr
@@ -182,7 +182,7 @@ module MkAST (M : Metainfo.Meta.Metainfo) (A : Address) = struct
     | AmI of m * expr
 
   type decl =
-    | EmulatedLocDecl of m * name * address
+    | LocationDecl of m * name * address
     | TypeDecl of M.t * name * typ
     | TypeAliasDecl of M.t * name * typ
     | DefnDecl of M.t * name * pattern list * expr

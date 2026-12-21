@@ -818,7 +818,7 @@ let expr_suite =
 
 (* Without an address, there's no address node *)
 let expected_locdecl =
-  "n0 [label=\"EmulatedLocDecl [test.ml: 1:0--1:22]\"];\n\
+  "n0 [label=\"LocationDecl [test.ml: 1:0--1:22]\"];\n\
    n0 -> n1;\n\
    n1 [label=\"Name test [test.ml: 1:18--1:22]\"];\n"
 
@@ -828,12 +828,12 @@ let test_locdecl =
      emulated location test *)
   let pos = { filename = "test.ml"; start = (1, 0); stop = (1, 22) } in
   let pos2 = { filename = "test.ml"; start = (1, 18); stop = (1, 22) } in
-  let expr = EmulatedLocDecl (pos, (pos2, "test"), ()) in
+  let expr = LocationDecl (pos, (pos2, "test"), ()) in
   let out, _ = DotAST.dot_decl Meta.string_of_mi expr in
   out
 
 let expected_http_locdecl =
-  "n0 [label=\"EmulatedLocDecl [test.ml: 1:0--1:48]\"];\n\
+  "n0 [label=\"LocationDecl [test.ml: 1:0--1:48]\"];\n\
    n0 -> n1;\n\
    n0 -> n2;\n\
    n1 [label=\"Name test [test.ml: 1:18--1:22]\"];\n\
@@ -847,7 +847,7 @@ let test_http_locdecl =
   let pos2 = { filename = "test.ml"; start = (1, 18); stop = (1, 22) } in
   let pos3 = { filename = "test.ml"; start = (1, 23); stop = (1, 48) } in
   let expr =
-    Http_AST.EmulatedLocDecl (pos, (pos2, "test"), (pos3, "192.168.1.1", 8000))
+    Http_AST.LocationDecl (pos, (pos2, "test"), (pos3, "192.168.1.1", 8000))
   in
   let out, _ = Http_DotAST.dot_decl Meta.string_of_mi expr in
   out

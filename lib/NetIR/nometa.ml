@@ -85,7 +85,7 @@ module Make (A : Ast.Address) = struct
   let ami e = AmI ((), e)
 
   (* Declaration smart constructors *)
-  let emlocdecl l a = EmulatedLocDecl ((), ((), l), a)
+  let emlocdecl l a = LocationDecl ((), ((), l), a)
   let typedecl x t = TypeDecl ((), ((), x), t)
   let typealiasdecl x t = TypeAliasDecl ((), ((), x), t)
   let defndecl x p e = DefnDecl ((), ((), x), p, e)

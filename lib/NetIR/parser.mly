@@ -107,12 +107,12 @@
     | s=id                      {Var (mkpos $startpos $endpos, s)}
 
     decl:
-    | EMULATEDLOCDECL s=id a=option(strlit)
+    | LOCATIONDECL s=id a=option(strlit)
         {
             let pos = mkpos $startpos $endpos in
             match A.of_literal a with
             (* Qualified: Menhir's own [exception Error] hides [Result.Error] here *)
-            | Result.Ok address -> EmulatedLocDecl (pos, s, address)
+            | Result.Ok address -> LocationDecl (pos, s, address)
             | Result.Error reason ->
                 (* Point at the literal if there's one, or else at the whole declaration *)
                 let error_pos = match a with Some (apos, _) -> apos | None -> pos in

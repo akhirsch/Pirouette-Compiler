@@ -1,4 +1,4 @@
-(* http_runtime.ml — runtime for emulated locations
+(* http_runtime.ml — runtime for locations
 
    Generated files call into this when they run.
 
@@ -131,7 +131,7 @@ let http_post_error_to_string = function
 (*---------------------------------------------------------------------------*)
 
 type location = { name : string; host : string; port : int }
-(** An emulated location as declared in the choreography: its name and the host
+(** A location as declared in the choreography: its name and the host
     and port it listens on. *)
 
 (** Builds the state for participant `self` out of every declared location

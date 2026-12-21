@@ -191,13 +191,13 @@ let suite =
     "importdecl"
     >:: test_decl {|[@@@ocaml.text "import skipped: not supported yet"]|}
           (importdecl "mylib");
-    (* emulated location decl: just a no op binding at runtime *)
+    (* location decl: just a no op binding at runtime *)
     "emlocdecl"
-    >:: test_decl "let _ = let _emulated_location = \"alice\" in ()"
+    >:: test_decl "let _ = let _location = \"alice\" in ()"
           (emlocdecl "alice" ());
     ( "emlocdecl with HTTP address" >:: fun _ ->
       assert_equal ~printer:Fun.id
-        "let _ = let _emulated_location = (\"alice\", \
+        "let _ = let _location = (\"alice\", \
          \"http://127.0.0.1:8000\") in ()"
         (Ppxlib.Pprintast.string_of_structure
            [
@@ -215,7 +215,7 @@ let suite =
     ( "http_prog_inits_backend" >:: fun _ ->
       assert_equal
         ~printer:(fun s -> "\n>>>\n" ^ s ^ "\n<<<\n")
-        "type pir_emulated_location =\n\
+        "type pir_location =\n\
         \  | Pir_alice \n\
         \  | Pir_bob \n\
          let pir_me = Pir_alice\n\

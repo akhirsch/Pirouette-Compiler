@@ -9,7 +9,7 @@ module MkDotAST
   output a string of DOT code, which then can be written to a file or copied and visualized via the command line
 
   For a file: dot -Tsvg ast.dot > output.svg
-  For a string: echo -e "digraph G { n0 [label=\"Emulated Loc Decl [test.ml: 1:15--1:16]\"];\nn0 -> n1;\nn1 [label=\"Name example [test.ml: 2:20--2:50]\"];\n }" | dot -Tsvg > output.svg
+  For a string: echo -e "digraph G { n0 [label=\"LocationDecl [test.ml: 1:15--1:16]\"];\nn0 -> n1;\nn1 [label=\"Name example [test.ml: 2:20--2:50]\"];\n }" | dot -Tsvg > output.svg
   
 
   Each function takes [string_of_info], this is the [Meta.string_of_mi] function.
@@ -78,7 +78,7 @@ module MkDotAST
   val dot_address : (AST.m -> string) -> AST.address -> (string * string) option
   (** [dot_address string_of_info address] generates DOT code for an address.
 
-      - [address] is the backend-specific address of an emulated location.
+      - [address] is the backend-specific address of a location.
       - Returns: [None] if the address has no literal (e.g. the dummy
         backend's). Otherwise, a tuple of strings where the first element is the
         dot code for the address and the second element is the node name of the

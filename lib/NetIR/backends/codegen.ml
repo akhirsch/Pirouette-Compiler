@@ -2,7 +2,7 @@
 
 module type S = sig
   type 'm address
-  (** The address an emulated location is declared with, carrying metadata of
+  (** The address a location is declared with, carrying metadata of
       type ['m] *)
 
   val location_type : string list -> Ppxlib.core_type

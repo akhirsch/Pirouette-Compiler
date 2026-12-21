@@ -458,10 +458,10 @@ struct
   and dot_decl string_of_info decl =
     let node_name = generate_node_name () in
     match decl with
-    | EmulatedLocDecl (m, name, address) ->
+    | LocationDecl (m, name, address) ->
         let c1, n1 = dot_name string_of_info name in
         let decl_node =
-          spf "%s [label=\"EmulatedLocDecl %s\"];\n" node_name
+          spf "%s [label=\"LocationDecl %s\"];\n" node_name
             (string_of_info m)
         in
         let edge1 = spf "%s -> %s;\n" node_name n1 in

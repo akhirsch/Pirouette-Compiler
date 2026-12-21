@@ -113,7 +113,7 @@ module MkPrettify (A : Ast.AST) = struct
     prettify_int_expr false e
 
   let prettify_decl = function
-    | EmulatedLocDecl (_, (_, l), a) -> (
+    | LocationDecl (_, (_, l), a) -> (
         match A.Address.to_literal a with
         | None -> "emulated location " ^ l
         | Some (_, address) ->
