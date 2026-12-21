@@ -833,19 +833,19 @@ let test_locdecl =
   out
 
 let expected_http_locdecl =
-  "n0 [label=\"LocationDecl [test.ml: 1:0--1:48]\"];\n\
+  "n0 [label=\"LocationDecl [test.ml: 1:0--1:44]\"];\n\
    n0 -> n1;\n\
    n0 -> n2;\n\
-   n1 [label=\"Name test [test.ml: 1:18--1:22]\"];\n\
-   n2 [label=\"Address http://192.168.1.1:8000 [test.ml: 1:23--1:48]\"];\n"
+   n1 [label=\"Name test [test.ml: 1:14--1:18]\"];\n\
+   n2 [label=\"Address http://192.168.1.1:8000 [test.ml: 1:19--1:44]\"];\n"
 
 let test_http_locdecl =
   Http_DotAST.node_counter := 0;
   (* Positions as if parsed from:
-     emulated location test "http://192.168.1.1:8000" *)
-  let pos = { filename = "test.ml"; start = (1, 0); stop = (1, 48) } in
-  let pos2 = { filename = "test.ml"; start = (1, 18); stop = (1, 22) } in
-  let pos3 = { filename = "test.ml"; start = (1, 23); stop = (1, 48) } in
+     http location test "http://192.168.1.1:8000" *)
+  let pos = { filename = "test.ml"; start = (1, 0); stop = (1, 44) } in
+  let pos2 = { filename = "test.ml"; start = (1, 14); stop = (1, 18) } in
+  let pos3 = { filename = "test.ml"; start = (1, 19); stop = (1, 44) } in
   let expr =
     Http_AST.LocationDecl (pos, (pos2, "test"), (pos3, "192.168.1.1", 8000))
   in

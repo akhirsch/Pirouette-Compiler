@@ -4,11 +4,8 @@
 module Dummy : Ast.Address with type 'm t = unit = struct
   type 'm t = unit
 
-  let of_literal = function
-    | None -> Ok ()
-    | Some (_, address) ->
-        Error (Printf.sprintf "'%s': locations take no address" address)
-
+  let keyword = "emulated" (* i.e., we write `emulated location Bob` *)
+  let of_literal _ = Ok () (* the parser ensures we don't get a literal. *)
   let to_literal () = None
   let map _ () = ()
 end
@@ -20,6 +17,8 @@ module Http : Ast.Address with type 'm t = 'm * string * int = struct
   (* `http://<host>:<port>` + optional '/' suffix.
      Note that we reject user info, paths, queries and fragments. *)
   let address_re = Str.regexp "^http://\\([A-Za-z0-9.-]+\\):\\([0-9]+\\)/?$"
+  let keyword = "http"
+  (* i.e., we write `http location Bob "http://localhost:8000"` *)
 
   let of_literal = function
     | None -> Error "locations need an address of the form http://<host>:<port>"

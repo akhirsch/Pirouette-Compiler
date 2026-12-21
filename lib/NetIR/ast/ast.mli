@@ -1,13 +1,16 @@
-(** The address of a location, which differs across backends. For
-    instance, the dummy backend needs none, while the HTTP backend needs a host
-    and port. *)
+(** The address of a location, which differs across backends. For instance, the
+    dummy backend needs none, while the HTTP backend needs a host and port. *)
 module type Address = sig
   type 'm t
   (** An address, with metadata of type ['m] *)
 
+  val keyword : string
+  (** The keyword before `location` in a declaration. For instance, `emulated`
+      for a dummy address' `emulated location Bob` declaration. *)
+
   val of_literal : ('m * string) option -> ('m t, string) result
   (** Builds an address from the string literal that may follow the location's
-      name, or says what's wrong with it *)
+      name (e.g., `"http://localhost:8000"`), or returns an error *)
 
   val to_literal : 'm t -> ('m * string) option
   (** The string literal the address was built from, if any *)

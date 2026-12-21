@@ -552,10 +552,7 @@ let emulated_loc_decl_test _ =
 let emulated_loc_decl_address_test _ =
   let full_program_text = "emulated location test \"http://127.0.0.1:8000\"" in
   match program_of_text full_program_text with
-  | exception Failure actual ->
-      assert_equal ~printer:Fun.id
-        "[: 1:23--1:46] 'http://127.0.0.1:8000': locations take no address"
-        actual
+  | exception Dummy.Parser.Error -> ()
   | _ -> assert_failure "LocationDecl with an address was accepted"
 
 let type_decl_test _ =
@@ -748,22 +745,18 @@ module Http_tests = struct
   let program_of_text = Http.program_of_text
 
   let location_decl_test _ =
-    let full_program_text =
-      "emulated location test \"http://127.0.0.1:8000\""
-    in
+    let full_program_text = "http location test \"http://127.0.0.1:8000\"" in
     match program_of_text full_program_text with
     | [ LocationDecl (_, (_, "test"), (apos, "127.0.0.1", 8000)) ] ->
         (* The address spans the string literal, quotes included *)
         assert_equal ~printer:Metainfo.Meta.PosInfo.string_of_mi
-          { filename = ""; start = (1, 23); stop = (1, 46) }
+          { filename = ""; start = (1, 19); stop = (1, 42) }
           apos
     | _ -> assert_failure "LocationDecl did not parse"
 
   (* A single trailing '/' still doesn't give us a path *)
   let location_decl_trailing_slash_test _ =
-    let full_program_text =
-      "emulated location test \"http://localhost:8000/\""
-    in
+    let full_program_text = "http location test \"http://localhost:8000/\"" in
     match program_of_text full_program_text with
     | [ LocationDecl (_, (_, "test"), (_, "localhost", 8000)) ] -> ()
     | _ -> assert_failure "LocationDecl with a trailing '/' did not parse"
@@ -771,13 +764,13 @@ module Http_tests = struct
   (** Checks the declaration with `address` is rejected with `reason` *)
   let assert_invalid_address address reason _ =
     let full_program_text =
-      Printf.sprintf "emulated location test \"%s\"" address
+      Printf.sprintf "http location test \"%s\"" address
     in
-    (* The error points at the string literal, quotes included: it starts at
-     column 23 and is the address plus its two quotes long *)
-    let stop = 23 + String.length address + 2 in
+    (* The error points at the whole declaration: the literal, quotes included,
+     starts at column 19 and is the address plus its two quotes long *)
+    let stop = 19 + String.length address + 2 in
     let expected =
-      Printf.sprintf "[: 1:23--1:%d] '%s' %s" stop address reason
+      Printf.sprintf "[: 1:0--1:%d] '%s' %s" stop address reason
     in
     match program_of_text full_program_text with
     | exception Failure actual -> assert_equal ~printer:Fun.id expected actual
@@ -831,10 +824,10 @@ module Http_tests = struct
     ]
 
   let no_address_test _ =
-    match program_of_text "emulated location test" with
+    match program_of_text "http location test" with
     | exception Failure actual ->
         assert_equal ~printer:Fun.id
-          "[: 1:0--1:22] locations need an address of the form \
+          "[: 1:0--1:18] locations need an address of the form \
            http://<host>:<port>"
           actual
     | _ -> assert_failure "LocationDecl without an address was accepted"
@@ -842,8 +835,7 @@ module Http_tests = struct
   let suite =
     [
       "LocationDecl" >:: location_decl_test;
-      "LocationDecl with trailing slash"
-      >:: location_decl_trailing_slash_test;
+      "LocationDecl with trailing slash" >:: location_decl_trailing_slash_test;
       "LocationDecl without address" >:: no_address_test;
       "LocationDecl invalid address" >::: invalid_address_suite;
     ]

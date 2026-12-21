@@ -92,7 +92,8 @@ rule read =
   | "choice" { CHOICE }
   | "AmI" { AMI }
   (* Declarations *)
-  | "emulated location" { LOCATIONDECL }
+  | "emulated location" { EMULATEDLOCDECL }
+  | "http location" { HTTPLOCDECL }
   | "type" { TYPEDECL }
   | "import" { IMPORT }
   | "data" { DATA }

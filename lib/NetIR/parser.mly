@@ -4,12 +4,36 @@
     module AST = Ast.MkAST (Metainfo.Meta.PosInfo) (A)
     open AST
 
-    let mkpos (s : Lexing.position) (e : Lexing.position) : Metainfo.Meta.PosInfo.t =
+    module PosInfo = Metainfo.Meta.PosInfo
+
+    let mkpos (s : Lexing.position) (e : Lexing.position) : PosInfo.t =
         {
         filename = s.pos_fname;
         start = (s.pos_lnum, s.pos_cnum - s.pos_bol);
         stop = (e.pos_lnum, e.pos_cnum - e.pos_bol)
         }
+
+    (** Builds the node for a declaration of the form
+        `<keyword> location <name> "<address_literal>"` *)
+    let mkaddress
+        (pos : PosInfo.t)
+        (keyword : string)
+        (name : AST.name)
+        (address_literal : (PosInfo.t * string) option)
+        : AST.decl =
+        (* Ensure the declaration's keyword matches the backend.
+           E.g., the HTTP backend should reject an `emulated location Bob` declaration *)
+        if keyword <> A.keyword then
+            failwith (PosInfo.string_of_mi pos
+                      ^ " expected '" ^ A.keyword ^ " location'")
+        else
+        (* Let the backend parse the address given the optional literal *)
+        let address = match A.of_literal address_literal with
+        | Result.Ok address -> address
+        | Result.Error reason ->
+            failwith (PosInfo.string_of_mi pos ^ " " ^ reason)
+        in
+        LocationDecl (pos, name, address)
 %}
 
 %start <Ast.MkAST(Metainfo.Meta.PosInfo)(A).program> program
@@ -107,16 +131,13 @@
     | s=id                      {Var (mkpos $startpos $endpos, s)}
 
     decl:
-    | LOCATIONDECL s=id a=option(strlit)
+    | EMULATEDLOCDECL name=id
         {
-            let pos = mkpos $startpos $endpos in
-            match A.of_literal a with
-            (* Qualified: Menhir's own [exception Error] hides [Result.Error] here *)
-            | Result.Ok address -> LocationDecl (pos, s, address)
-            | Result.Error reason ->
-                (* Point at the literal if there's one, or else at the whole declaration *)
-                let error_pos = match a with Some (apos, _) -> apos | None -> pos in
-                failwith (Metainfo.Meta.PosInfo.string_of_mi error_pos ^ " " ^ reason)
+            mkaddress (mkpos $startpos $endpos) "emulated" name None
+        }
+    | HTTPLOCDECL name=id address_literal=option(strlit)
+        {
+            mkaddress (mkpos $startpos $endpos) "http" name address_literal
         }
     | s=id COLON t=typ                              {TypeDecl (mkpos $startpos $endpos, s, t)}
     | TYPEDECL s=id WALRUS t=typ                    {TypeAliasDecl (mkpos $startpos $endpos, s, t)}

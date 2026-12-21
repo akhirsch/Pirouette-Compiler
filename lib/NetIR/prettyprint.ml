@@ -113,12 +113,14 @@ module MkPrettify (A : Ast.AST) = struct
     prettify_int_expr false e
 
   let prettify_decl = function
-    | LocationDecl (_, (_, l), a) -> (
-        match A.Address.to_literal a with
-        | None -> "emulated location " ^ l
-        | Some (_, address) ->
-            Printf.sprintf "emulated location %s \"%s\"" l
-              (String.escaped address))
+    | LocationDecl (_, (_, l), a) ->
+        let literal_description =
+          match A.Address.to_literal a with
+          | None -> ""
+          | Some (_, address) -> Printf.sprintf " \"%s\"" address
+        in
+        (* E.g.: `emulated location Bob`, `http location Bob "http://localhost"` *)
+        A.Address.keyword ^ " location " ^ l ^ literal_description
     | TypeDecl (_, (_, n), t) -> n ^ " : " ^ prettify_typ t
     | TypeAliasDecl (_, (_, n), t) -> "type " ^ n ^ " := " ^ prettify_typ t
     | DefnDecl (_, (_, n), ps, e) ->

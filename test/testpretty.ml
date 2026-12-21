@@ -122,8 +122,8 @@ let suite =
     (* Declaration Tests *)
     "emulated location"
     >:: test_eq_string "emulated location A" (prettify_decl (emlocdecl "A" ()));
-    "emulated location with HTTP address"
-    >:: test_eq_string "emulated location A \"http://192.168.0.1:8000\""
+    "location with HTTP address"
+    >:: test_eq_string "http location A \"http://192.168.0.1:8000\""
           (Http_P.prettify_decl
              (Http_A.emlocdecl "A" ((), "192.168.0.1", 8000)));
     "type decl"
