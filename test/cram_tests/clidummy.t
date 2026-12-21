@@ -120,85 +120,85 @@ Mergesort prints to stdin:
   let tail2 = Cons (43, tail3)
   let tail1 = Cons (27, tail2)
   let numbers =
-    match match Alice with | Pir_Dave -> true | _ -> false with
+    match match Pir_Alice with | Pir_Dave -> true | _ -> false with
     | true -> Cons (38, tail1)
     | false -> Nil
   let chunk i = (take 2) ((drop (2 * i)) numbers)
   let alice_send_bob =
-    match match Alice with | Pir_Dave -> true | _ -> false with
+    match match Pir_Alice with | Pir_Dave -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Dave: would have sent chunk 1 to Bob"
     | false -> ()
   let alice_send_carol =
-    match match Alice with | Pir_Dave -> true | _ -> false with
+    match match Pir_Alice with | Pir_Dave -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Dave: would have sent chunk 2 to Carol"
     | false -> ()
   let alice_send_dave =
-    match match Alice with | Pir_Dave -> true | _ -> false with
+    match match Pir_Alice with | Pir_Dave -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Dave: would have sent chunk 3 to Dave"
     | false -> ()
   let bob_chunk =
-    match match Bob with | Pir_Dave -> true | _ -> false with
+    match match Pir_Bob with | Pir_Dave -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Dave: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let bob_send_alice =
-    match match Bob with | Pir_Dave -> true | _ -> false with
+    match match Pir_Bob with | Pir_Dave -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!" "Dave: would have sent msort bob_chunk to Alice"
     | false -> ()
   let carol_chunk =
-    match match Carol with | Pir_Dave -> true | _ -> false with
+    match match Pir_Carol with | Pir_Dave -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Dave: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let dave_chunk =
-    match match Dave with | Pir_Dave -> true | _ -> false with
+    match match Pir_Dave with | Pir_Dave -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Dave: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let dave_send_carol =
-    match match Dave with | Pir_Dave -> true | _ -> false with
+    match match Pir_Dave with | Pir_Dave -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!"
           "Dave: would have sent msort dave_chunk to Carol"
     | false -> ()
   let carol_from_dave =
-    match match Carol with | Pir_Dave -> true | _ -> false with
+    match match Pir_Carol with | Pir_Dave -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Dave: would have received 'intlist from Dave";
          Random.int 999)
     | false -> Nil
   let carol_send_alice =
-    match match Carol with | Pir_Dave -> true | _ -> false with
+    match match Pir_Carol with | Pir_Dave -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!"
           "Dave: would have sent (merge (msort carol_chunk)) carol_from_dave to Alice"
     | false -> ()
   let alice_from_bob =
-    match match Alice with | Pir_Dave -> true | _ -> false with
+    match match Pir_Alice with | Pir_Dave -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Dave: would have received 'intlist from Bob";
          Random.int 999)
     | false -> Nil
   let alice_left =
-    match match Alice with | Pir_Dave -> true | _ -> false with
+    match match Pir_Alice with | Pir_Dave -> true | _ -> false with
     | true -> (merge (msort (chunk 0))) alice_from_bob
     | false -> Nil
   let alice_from_carol =
-    match match Alice with | Pir_Dave -> true | _ -> false with
+    match match Pir_Alice with | Pir_Dave -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Dave: would have received 'intlist from Carol";
          Random.int 999)
     | false -> Nil
   let alice_sorted =
-    match match Alice with | Pir_Dave -> true | _ -> false with
+    match match Pir_Alice with | Pir_Dave -> true | _ -> false with
     | true -> (merge alice_left) alice_from_carol
     | false -> Nil
   let alice_check =
-    match match Alice with | Pir_Dave -> true | _ -> false with
+    match match Pir_Alice with | Pir_Dave -> true | _ -> false with
     | true ->
         (match (is_sorted alice_sorted) && ((length alice_sorted) = 8) with
          | true ->
@@ -280,90 +280,90 @@ Mergesort prints to stdin:
   let tail2 = Cons (43, tail3)
   let tail1 = Cons (27, tail2)
   let numbers =
-    match match Alice with | Pir_Carol -> true | _ -> false with
+    match match Pir_Alice with | Pir_Carol -> true | _ -> false with
     | true -> Cons (38, tail1)
     | false -> Nil
   let chunk i = (take 2) ((drop (2 * i)) numbers)
   let alice_send_bob =
-    match match Alice with | Pir_Carol -> true | _ -> false with
+    match match Pir_Alice with | Pir_Carol -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Carol: would have sent chunk 1 to Bob"
     | false -> ()
   let alice_send_carol =
-    match match Alice with | Pir_Carol -> true | _ -> false with
+    match match Pir_Alice with | Pir_Carol -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Carol: would have sent chunk 2 to Carol"
     | false -> ()
   let alice_send_dave =
-    match match Alice with | Pir_Carol -> true | _ -> false with
+    match match Pir_Alice with | Pir_Carol -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Carol: would have sent chunk 3 to Dave"
     | false -> ()
   let bob_chunk =
-    match match Bob with | Pir_Carol -> true | _ -> false with
+    match match Pir_Bob with | Pir_Carol -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!"
            "Carol: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let bob_send_alice =
-    match match Bob with | Pir_Carol -> true | _ -> false with
+    match match Pir_Bob with | Pir_Carol -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!"
           "Carol: would have sent msort bob_chunk to Alice"
     | false -> ()
   let carol_chunk =
-    match match Carol with | Pir_Carol -> true | _ -> false with
+    match match Pir_Carol with | Pir_Carol -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!"
            "Carol: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let dave_chunk =
-    match match Dave with | Pir_Carol -> true | _ -> false with
+    match match Pir_Dave with | Pir_Carol -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!"
            "Carol: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let dave_send_carol =
-    match match Dave with | Pir_Carol -> true | _ -> false with
+    match match Pir_Dave with | Pir_Carol -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!"
           "Carol: would have sent msort dave_chunk to Carol"
     | false -> ()
   let carol_from_dave =
-    match match Carol with | Pir_Carol -> true | _ -> false with
+    match match Pir_Carol with | Pir_Carol -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Carol: would have received 'intlist from Dave";
          Random.int 999)
     | false -> Nil
   let carol_send_alice =
-    match match Carol with | Pir_Carol -> true | _ -> false with
+    match match Pir_Carol with | Pir_Carol -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!"
           "Carol: would have sent (merge (msort carol_chunk)) carol_from_dave to Alice"
     | false -> ()
   let alice_from_bob =
-    match match Alice with | Pir_Carol -> true | _ -> false with
+    match match Pir_Alice with | Pir_Carol -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Carol: would have received 'intlist from Bob";
          Random.int 999)
     | false -> Nil
   let alice_left =
-    match match Alice with | Pir_Carol -> true | _ -> false with
+    match match Pir_Alice with | Pir_Carol -> true | _ -> false with
     | true -> (merge (msort (chunk 0))) alice_from_bob
     | false -> Nil
   let alice_from_carol =
-    match match Alice with | Pir_Carol -> true | _ -> false with
+    match match Pir_Alice with | Pir_Carol -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!"
            "Carol: would have received 'intlist from Carol";
          Random.int 999)
     | false -> Nil
   let alice_sorted =
-    match match Alice with | Pir_Carol -> true | _ -> false with
+    match match Pir_Alice with | Pir_Carol -> true | _ -> false with
     | true -> (merge alice_left) alice_from_carol
     | false -> Nil
   let alice_check =
-    match match Alice with | Pir_Carol -> true | _ -> false with
+    match match Pir_Alice with | Pir_Carol -> true | _ -> false with
     | true ->
         (match (is_sorted alice_sorted) && ((length alice_sorted) = 8) with
          | true ->
@@ -445,84 +445,84 @@ Mergesort prints to stdin:
   let tail2 = Cons (43, tail3)
   let tail1 = Cons (27, tail2)
   let numbers =
-    match match Alice with | Pir_Bob -> true | _ -> false with
+    match match Pir_Alice with | Pir_Bob -> true | _ -> false with
     | true -> Cons (38, tail1)
     | false -> Nil
   let chunk i = (take 2) ((drop (2 * i)) numbers)
   let alice_send_bob =
-    match match Alice with | Pir_Bob -> true | _ -> false with
+    match match Pir_Alice with | Pir_Bob -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Bob: would have sent chunk 1 to Bob"
     | false -> ()
   let alice_send_carol =
-    match match Alice with | Pir_Bob -> true | _ -> false with
+    match match Pir_Alice with | Pir_Bob -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Bob: would have sent chunk 2 to Carol"
     | false -> ()
   let alice_send_dave =
-    match match Alice with | Pir_Bob -> true | _ -> false with
+    match match Pir_Alice with | Pir_Bob -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Bob: would have sent chunk 3 to Dave"
     | false -> ()
   let bob_chunk =
-    match match Bob with | Pir_Bob -> true | _ -> false with
+    match match Pir_Bob with | Pir_Bob -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Bob: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let bob_send_alice =
-    match match Bob with | Pir_Bob -> true | _ -> false with
+    match match Pir_Bob with | Pir_Bob -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!" "Bob: would have sent msort bob_chunk to Alice"
     | false -> ()
   let carol_chunk =
-    match match Carol with | Pir_Bob -> true | _ -> false with
+    match match Pir_Carol with | Pir_Bob -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Bob: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let dave_chunk =
-    match match Dave with | Pir_Bob -> true | _ -> false with
+    match match Pir_Dave with | Pir_Bob -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Bob: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let dave_send_carol =
-    match match Dave with | Pir_Bob -> true | _ -> false with
+    match match Pir_Dave with | Pir_Bob -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!" "Bob: would have sent msort dave_chunk to Carol"
     | false -> ()
   let carol_from_dave =
-    match match Carol with | Pir_Bob -> true | _ -> false with
+    match match Pir_Carol with | Pir_Bob -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Bob: would have received 'intlist from Dave";
          Random.int 999)
     | false -> Nil
   let carol_send_alice =
-    match match Carol with | Pir_Bob -> true | _ -> false with
+    match match Pir_Carol with | Pir_Bob -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!"
           "Bob: would have sent (merge (msort carol_chunk)) carol_from_dave to Alice"
     | false -> ()
   let alice_from_bob =
-    match match Alice with | Pir_Bob -> true | _ -> false with
+    match match Pir_Alice with | Pir_Bob -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Bob: would have received 'intlist from Bob";
          Random.int 999)
     | false -> Nil
   let alice_left =
-    match match Alice with | Pir_Bob -> true | _ -> false with
+    match match Pir_Alice with | Pir_Bob -> true | _ -> false with
     | true -> (merge (msort (chunk 0))) alice_from_bob
     | false -> Nil
   let alice_from_carol =
-    match match Alice with | Pir_Bob -> true | _ -> false with
+    match match Pir_Alice with | Pir_Bob -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Bob: would have received 'intlist from Carol";
          Random.int 999)
     | false -> Nil
   let alice_sorted =
-    match match Alice with | Pir_Bob -> true | _ -> false with
+    match match Pir_Alice with | Pir_Bob -> true | _ -> false with
     | true -> (merge alice_left) alice_from_carol
     | false -> Nil
   let alice_check =
-    match match Alice with | Pir_Bob -> true | _ -> false with
+    match match Pir_Alice with | Pir_Bob -> true | _ -> false with
     | true ->
         (match (is_sorted alice_sorted) && ((length alice_sorted) = 8) with
          | true ->
@@ -604,90 +604,90 @@ Mergesort prints to stdin:
   let tail2 = Cons (43, tail3)
   let tail1 = Cons (27, tail2)
   let numbers =
-    match match Alice with | Pir_Alice -> true | _ -> false with
+    match match Pir_Alice with | Pir_Alice -> true | _ -> false with
     | true -> Cons (38, tail1)
     | false -> Nil
   let chunk i = (take 2) ((drop (2 * i)) numbers)
   let alice_send_bob =
-    match match Alice with | Pir_Alice -> true | _ -> false with
+    match match Pir_Alice with | Pir_Alice -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Alice: would have sent chunk 1 to Bob"
     | false -> ()
   let alice_send_carol =
-    match match Alice with | Pir_Alice -> true | _ -> false with
+    match match Pir_Alice with | Pir_Alice -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Alice: would have sent chunk 2 to Carol"
     | false -> ()
   let alice_send_dave =
-    match match Alice with | Pir_Alice -> true | _ -> false with
+    match match Pir_Alice with | Pir_Alice -> true | _ -> false with
     | true -> Printf.printf "%s\n%!" "Alice: would have sent chunk 3 to Dave"
     | false -> ()
   let bob_chunk =
-    match match Bob with | Pir_Alice -> true | _ -> false with
+    match match Pir_Bob with | Pir_Alice -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!"
            "Alice: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let bob_send_alice =
-    match match Bob with | Pir_Alice -> true | _ -> false with
+    match match Pir_Bob with | Pir_Alice -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!"
           "Alice: would have sent msort bob_chunk to Alice"
     | false -> ()
   let carol_chunk =
-    match match Carol with | Pir_Alice -> true | _ -> false with
+    match match Pir_Carol with | Pir_Alice -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!"
            "Alice: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let dave_chunk =
-    match match Dave with | Pir_Alice -> true | _ -> false with
+    match match Pir_Dave with | Pir_Alice -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!"
            "Alice: would have received 'intlist from Alice";
          Random.int 999)
     | false -> Nil
   let dave_send_carol =
-    match match Dave with | Pir_Alice -> true | _ -> false with
+    match match Pir_Dave with | Pir_Alice -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!"
           "Alice: would have sent msort dave_chunk to Carol"
     | false -> ()
   let carol_from_dave =
-    match match Carol with | Pir_Alice -> true | _ -> false with
+    match match Pir_Carol with | Pir_Alice -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Alice: would have received 'intlist from Dave";
          Random.int 999)
     | false -> Nil
   let carol_send_alice =
-    match match Carol with | Pir_Alice -> true | _ -> false with
+    match match Pir_Carol with | Pir_Alice -> true | _ -> false with
     | true ->
         Printf.printf "%s\n%!"
           "Alice: would have sent (merge (msort carol_chunk)) carol_from_dave to Alice"
     | false -> ()
   let alice_from_bob =
-    match match Alice with | Pir_Alice -> true | _ -> false with
+    match match Pir_Alice with | Pir_Alice -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!" "Alice: would have received 'intlist from Bob";
          Random.int 999)
     | false -> Nil
   let alice_left =
-    match match Alice with | Pir_Alice -> true | _ -> false with
+    match match Pir_Alice with | Pir_Alice -> true | _ -> false with
     | true -> (merge (msort (chunk 0))) alice_from_bob
     | false -> Nil
   let alice_from_carol =
-    match match Alice with | Pir_Alice -> true | _ -> false with
+    match match Pir_Alice with | Pir_Alice -> true | _ -> false with
     | true ->
         (Printf.printf "%s\n%!"
            "Alice: would have received 'intlist from Carol";
          Random.int 999)
     | false -> Nil
   let alice_sorted =
-    match match Alice with | Pir_Alice -> true | _ -> false with
+    match match Pir_Alice with | Pir_Alice -> true | _ -> false with
     | true -> (merge alice_left) alice_from_carol
     | false -> Nil
   let alice_check =
-    match match Alice with | Pir_Alice -> true | _ -> false with
+    match match Pir_Alice with | Pir_Alice -> true | _ -> false with
     | true ->
         (match (is_sorted alice_sorted) && ((length alice_sorted) = 8) with
          | true ->

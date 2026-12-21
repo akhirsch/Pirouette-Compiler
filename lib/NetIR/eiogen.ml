@@ -288,6 +288,10 @@ module MkOcamlGen (Net : NetAST) = struct
             ~private_:Public ~manifest:None
         in
         pstr_type ~loc Recursive [ td ]
+    | ForeignDecl (_, (_, in_name), (_, ext_name), _) ->
+        [%stri
+          let [%p Ast_builder.Default.pvar ~loc in_name] =
+            [%e Ast_builder.Default.evar ~loc ext_name]]
 
   (* pparticipant_gen: generates the OCaml AST for a single participant,
    wrapped in a module containing its identity, type declarations,
