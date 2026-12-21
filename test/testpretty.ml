@@ -164,7 +164,7 @@ let suite =
     "foreigndecl"
     >:: test_eq_string "foreign print := print_endline : string -> unit"
           (prettify_decl
-              (foreign_decl "print" "print_endline" (funty stringty unitty)));
+             (foreign_decl "print" "print_endline" (funty stringty unitty)));
     (* Program Tests *)
     "empty program" >:: test_eq_string "" (prettify_prog []);
     "one-decl program"

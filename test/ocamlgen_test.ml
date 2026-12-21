@@ -185,7 +185,8 @@ let suite =
     "defndecl"
     >:: test_decl "let f x = x" (defndecl "f" [ varpat "x" ] (var "x"));
     "foreigndecl"
-    >:: test_decl "let print = print_endline" (foreign_decl "print" "print_endline" (funty stringty unitty));
+    >:: test_decl "let print = print_endline"
+          (foreign_decl "print" "print_endline" (funty stringty unitty));
     (*--------------------Program Gen Test --------------------------*)
     (* "empty_program" >:: test_program "let pir_me = \"alice\"" "alice" []; *)
     "one_decl_prog"
