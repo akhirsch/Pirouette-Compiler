@@ -17,7 +17,7 @@ open Ppxlib
     into *)
 module MkOcamlGen : functor
   (Net : NetAST)
-  (_ : Backend.Codegen.S with type 'm address = 'm Net.Address.t)
+  (_ : Backend.Codegen.S with type 'm Address.t = 'm Net.Address.t)
   -> sig
   val type_gen : Net.typ -> core_type
   (** Convert a NetIR type into an OCaml core type *)

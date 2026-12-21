@@ -1,7 +1,7 @@
 (* codegen.ml — the requirements for each backend's code-generation implementation *)
 
 module type S = sig
-  type 'm address
+  module Address : Ast.Address
   (** The address a location is declared with, carrying metadata of
       type ['m] *)
 
@@ -11,7 +11,7 @@ module type S = sig
   val who_i_am : string -> Ppxlib.structure_item
   (** Binds the participant whose code is being generated *)
 
-  val init : string -> (string * 'm address) list -> Ppxlib.structure
+  val init : string -> (string * 'm Address.t) list -> Ppxlib.structure
   (** Sets up participant [me] given every declared location and its address.
       Placed after the location declarations, before the program. *)
 

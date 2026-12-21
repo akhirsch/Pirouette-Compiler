@@ -7,13 +7,13 @@ val location_type : string list -> Ppxlib.core_type
 
 (* ---- addresses ---- *)
 (* Locations take no address, since nothing gets sent *)
-type 'm address = unit
+module Address : Ast.Address with type 'm t = unit
 
 (* ---- identity ---- *)
 val who_i_am : string -> Ppxlib.structure_item
 
 (* No setup needed, so this generates nothing *)
-val init : string -> (string * 'm address) list -> Ppxlib.structure
+val init : string -> (string * 'm Address.t) list -> Ppxlib.structure
 
 (* ---- outgoing ---- *)
 val send : string -> Ppxlib.expression -> string -> Ppxlib.expression

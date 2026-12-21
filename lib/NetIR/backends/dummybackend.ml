@@ -1,6 +1,17 @@
 (* dummybackend.ml — runtime for emulated locations
    generated files call into this when they run
    nothing actually gets sent or recieved we just log it *)
+
+(* The dummy backend doesn't send anything, so a location has no address *)
+module Address : Ast.Address with type 'm t = unit = struct
+  type 'm t = unit
+
+  let keyword = "emulated" (* i.e., we write `emulated location Bob` *)
+  let of_literal _ = Ok () (* the parser ensures we don't get a literal. *)
+  let to_literal () = None
+  let map _ () = ()
+end
+
 open Ppxlib
 open Ast_builder.Default
 
@@ -26,8 +37,6 @@ let who_i_am name = [%stri let pir_me = [%e package_constructor name]]
 (* ---- setup ---- *)
 (* Locations take no address and nothing gets sent, so there's nothing to set
    up *)
-type 'm address = unit
-
 let init _me _locations = []
 
 (* ---- log helper ---- *)

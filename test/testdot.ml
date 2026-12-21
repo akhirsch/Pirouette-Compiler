@@ -2,10 +2,13 @@ open OUnit2
 module Meta = Metainfo.Meta.PosInfo
 
 (* Most tests don't declare locations, so any backend's addresses will do *)
-module AST = Ast.MkAST (Meta) (Netir.Addresses.Dummy)
-module DotAST = Netir.Dot_ast.MkDotAST (Meta) (Netir.Addresses.Dummy)
-module Http_AST = Ast.MkAST (Meta) (Netir.Addresses.Http)
-module Http_DotAST = Netir.Dot_ast.MkDotAST (Meta) (Netir.Addresses.Http)
+module AST = Ast.MkAST (Meta) (Backend.Dummybackend.Address)
+module DotAST = Netir.Dot_ast.MkDotAST (Meta) (Backend.Dummybackend.Address)
+module Http_AST = Ast.MkAST (Meta) (Backend.Http_backend.Address)
+
+module Http_DotAST =
+  Netir.Dot_ast.MkDotAST (Meta) (Backend.Http_backend.Address)
+
 open AST
 open Meta
 

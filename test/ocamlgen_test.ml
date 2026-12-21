@@ -3,17 +3,17 @@ open OUnit2
 (* Most tests don't declare locations, so any backend's addresses will do *)
 module G =
   Netir.Ocamlgen.MkOcamlGen
-    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Dummy))
+    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Backend.Dummybackend.Address))
     (Backend.Dummybackend)
 
-module N = Netir.Nometa.Make (Netir.Addresses.Dummy)
+module N = Netir.Nometa.Make (Backend.Dummybackend.Address)
 
 module Http_G =
   Netir.Ocamlgen.MkOcamlGen
-    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Http))
+    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Backend.Http_backend.Address))
     (Backend.Http_backend)
 
-module Http_N = Netir.Nometa.Make (Netir.Addresses.Http)
+module Http_N = Netir.Nometa.Make (Backend.Http_backend.Address)
 open N
 
 (* run a NetIR expr through the generator and print the resulting OCaml *)

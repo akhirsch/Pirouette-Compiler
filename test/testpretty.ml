@@ -1,17 +1,17 @@
 open OUnit2
 
 (* Most tests don't declare locations, so any backend's addresses will do *)
-module A = Netir.Nometa.Make (Netir.Addresses.Dummy)
+module A = Netir.Nometa.Make (Backend.Dummybackend.Address)
 
 module P =
   Netir.Prettyprint.MkPrettify
-    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Dummy))
+    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Backend.Dummybackend.Address))
 
-module Http_A = Netir.Nometa.Make (Netir.Addresses.Http)
+module Http_A = Netir.Nometa.Make (Backend.Http_backend.Address)
 
 module Http_P =
   Netir.Prettyprint.MkPrettify
-    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Netir.Addresses.Http))
+    (Ast.MkAST (Metainfo.Meta.TrivInfo) (Backend.Http_backend.Address))
 
 open A
 open P

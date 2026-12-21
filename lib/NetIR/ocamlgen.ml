@@ -5,7 +5,7 @@ open Ast_builder.Default
 
 module MkOcamlGen
     (Net : NetAST)
-    (B : Backend.Codegen.S with type 'm address = 'm Net.Address.t) =
+    (B : Backend.Codegen.S with type 'm Address.t = 'm Net.Address.t) =
 struct
   (* with this declared now i can write Net.___ avoiding name conflicts *)
   let loc = Location.none

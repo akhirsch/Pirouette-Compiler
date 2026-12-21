@@ -12,8 +12,8 @@ module Parse (A : Ast.Address) = struct
 end
 
 (* Most tests don't declare locations, so any backend's addresses will do *)
-module Dummy = Parse (Netir.Addresses.Dummy)
-module Http = Parse (Netir.Addresses.Http)
+module Dummy = Parse (Backend.Dummybackend.Address)
+module Http = Parse (Backend.Http_backend.Address)
 open Dummy.AST
 
 let program_of_text = Dummy.program_of_text
