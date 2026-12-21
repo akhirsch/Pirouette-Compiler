@@ -36,4 +36,6 @@
    (and
     (>= 0.29.0)
     :dev))
-  (mdx :with-test)))
+  (mdx :with-test)
+  (eio :with-test)
+  (eio_main :with-test)))
