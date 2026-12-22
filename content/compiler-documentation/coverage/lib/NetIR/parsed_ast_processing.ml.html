@@ -322,32 +322,32 @@ let rec replace_expr_constructor constructor_names location_names (ast : M.expr)
 (* Any expression that doesn't itself contain an expression needs no processing.*)
 
 let replace_decl_constructor constructor_names location_names ast =
-  <span data-count="92">m</span>atch ast with
+  <span data-count="93">m</span>atch ast with
   | <span data-count="61">M</span>.DefnDecl (m, name, ps, e) -&gt;
       M.DefnDecl
         ( m,
           name,
           List.ma<span data-count="61">p</span> (replace_pat_constructo<span data-count="61">r</span> constructor_names) ps,
           replace_expr_constructo<span data-count="61">r</span> constructor_names location_names e )
-  | <span data-count="31">x</span> -&gt; x
+  | <span data-count="32">x</span> -&gt; x
 (* DefnDecls are the only decl nodes that contain patterns and expressions. We are only modifying patterns and expression
       (as expressions can contain patterns), so we return all other nodes unchanged. *)
 
 let decl_collect = function
   | <span data-count="14">M</span>.VariantDecl (_, _, var_decls) -&gt;
       List.fold_left (fun acc ((_, name), _, _) -&gt; <span data-count="20">n</span>ame :: acc) [] var_decls
-  | <span data-count="78">_</span> -&gt; []
+  | <span data-count="79">_</span> -&gt; []
 
 let process_parsed_ast (ast : M.decl list) =
-  <span data-count="85">l</span>et constructor_names =
-    List.fold_left (fun acc y -&gt; <span data-count="92">d</span>ecl_collec<span data-count="92">t</span> y @ acc) [] ast
+  <span data-count="86">l</span>et constructor_names =
+    List.fold_left (fun acc y -&gt; <span data-count="93">d</span>ecl_collec<span data-count="93">t</span> y @ acc) [] ast
   in
-  <span data-count="85">l</span>et location_names =
+  <span data-count="86">l</span>et location_names =
     List.filter_map
-      (function <span data-count="1">M</span>.EmulatedLocDecl (_, (_, name)) -&gt; Some name | <span data-count="91">_</span> -&gt; None)
+      (function <span data-count="1">M</span>.EmulatedLocDecl (_, (_, name)) -&gt; Some name | <span data-count="92">_</span> -&gt; None)
       ast
   in
-  <span data-count="85">L</span>ist.map (replace_decl_constructo<span data-count="85">r</span> constructor_names location_names) ast
+  <span data-count="86">L</span>ist.map (replace_decl_constructo<span data-count="86">r</span> constructor_names location_names) ast
 </code></pre>
       </div>
     </div>
