@@ -3,12 +3,12 @@ title = "HTTP Backend"
 weight = 2
 +++
 
-The HTTP backend generates OCaml code that uses HTTP networking to communicate with other participants. We use the `GET` method for `receive` and `recv_label`, and the `POST` method for `send` and `choose`.
+The HTTP backend generates OCaml code that uses HTTP networking to communicate with other participants.
 
 ## Addresses
 
 As with all backends, each NetIR file declares the choreography's participants.
-But in addition to the participant name, location declaration
+But in addition to the participant name, location declarations
 in this backend also contain an HTTP location of the form `http://<host>:<port>`.
 Namely, the host is a name or IP made of letters, digits, `.` and `-`, and the
 port is in the inclusive range from 1 to 65535. We reject paths, queries,
@@ -34,7 +34,7 @@ let () =
 
 `init` starts listening on the given participant's address for `GET` and `POST`
 requests sent by other participants. If the generated file calls another
-runtime function before `init`, the backend will trap.
+runtime function before `init`, the generated program will trap.
 
 ## Communication
 
@@ -42,14 +42,14 @@ The NetIR primitives map onto the runtime as follows:
 
 | NetIR | Generated OCaml |
 | --- | --- |
-| `send X to bob` | `Http_runtime.send "Bob" X` |
-| `receive int from bob` | `(Http_runtime.recv "Bob" : int)` |
-| `choose L for bob` | `Http_runtime.choose "Bob" "L"` |
-| `allow bob choice \| [L] -> ...` | `match Http_runtime.recv_label "Bob" with \| "L" -> ... \| other -> failwith ...` |
+| `send X to Bob` | `Http_runtime.send "Bob" X` |
+| `recv int from Bob` | `(Http_runtime.recv "Bob" : int)` |
+| `choose [L] for Bob` | `Http_runtime.choose "Bob" "L"` |
+| `allow Bob choice \| [L] => ... end` | `match Http_runtime.recv_label "Bob" with \| "L" -> ... \| other -> failwith ...` |
 
 `send` and `choose` block until the peer calls the matching `recv` or
 `recv_label`. `recv` and `recv_label` block until a message from that peer
-arrives. If the label received from `bob` matches none of the `allow` branches,
+arrives. If the label received from `Bob` matches none of the `allow` branches,
 the program fails.
 
 ## Values
