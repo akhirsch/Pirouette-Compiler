@@ -20,6 +20,7 @@ let location = (caps) (caps | digit)*
 (* We disallow underscores in location literals because otherwise we could not distinguish '_1' as being a
   typical variable, or a location. This distinction is also why locations are forced to be all capitals. *)
 let identifier = (alpha | '_') (alpha | digit | '_')*
+let foreign_id = (alpha | '_') (alpha | digit | '_' | '.')*
 
 rule read =
   parse
@@ -91,6 +92,7 @@ rule read =
   | int { INTLIT (int_of_string (Lexing.lexeme lexbuf)) }
   | location as s { LOCLIT s }
   | identifier as s { ID s }
+  | foreign_id as s { FOREIGNID s }
   | eof { EOF }
   | _  { raise (SyntaxError ("Unexpected token: " ^ (Lexing.lexeme lexbuf))) }
 

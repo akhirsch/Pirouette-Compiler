@@ -1,0 +1,7 @@
+foreign seq := String.equal : string -> string -> bool
+foreign s_of_b := string_of_bool : bool -> string
+foreign print_s := print_string : string -> unit
+
+a := print_s (s_of_b ((seq "a") "a"));
+an := print_s "\n";
+b := print_s (s_of_b ((seq "a") "b"));

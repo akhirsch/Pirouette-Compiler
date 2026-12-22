@@ -1,0 +1,9 @@
+foreign print_i := print_int : int -> unit
+foreign b_to_s := string_of_bool : bool -> string
+foreign print_s := print_string : string -> unit
+
+a := print_i 1;
+b := print_s "\n";
+c := print_s (b_to_s true);
+d := print_s "\n";
+e := print_s "All good!";

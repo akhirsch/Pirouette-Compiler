@@ -665,6 +665,7 @@ let decl_suite =
     "VariantDecl multi" >:: var_decl_multi_test;
     "VariandDecl many types" >:: var_decl_long_type_test;
     "ForeignDecl" >:: foreigdecl_test;
+    "Foreign Module" >:: foreign_module_test;
   ]
 
 (* -- MISC TESTS -- *)
