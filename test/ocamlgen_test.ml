@@ -119,6 +119,9 @@ let suite =
     "ami"
     >:: test_expr {|match Pir_A with | Pir_Bob -> true | _ -> false|}
           (ami (loclit "A"));
+    "ami_var"
+    >:: test_expr {|match x with | Pir_Bob -> true | _ -> false|}
+          (ami (var "x"));
     "allowchoice_one"
     >:: test_expr
           "match Printf.printf \"%s\\n%!\" \"Bob: would have received a label \
@@ -208,7 +211,6 @@ let suite =
     "defndecl"
     >:: test_decl "let f x = x" (defndecl "f" [ varpat "x" ] (var "x"));
     (*--------------------Program Gen Test --------------------------*)
-    (* "empty_program" >:: test_program "let pir_me = \"alice\"" "alice" []; *)
     "one_decl_prog"
     >:: test_program "type nonrec foo = 'bar" "alice"
           [ typealiasdecl "foo" (varty "bar") ];
@@ -218,7 +220,6 @@ let suite =
         "type pir_location =\n\
         \  | Pir_alice \n\
         \  | Pir_bob \n\
-         let pir_me = Pir_alice\n\
          let () =\n\
         \  Http_runtime.init\n\
         \    ~self:{ Http_runtime.name = \"alice\"; host = \"localhost\"; port \

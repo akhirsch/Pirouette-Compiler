@@ -49,11 +49,3 @@ Printf.printf "%s\n%!" "Alice: would have received a label from Bob";
 Random.int 999
 - : unit = ()
 ```
-
-AmI checks against the participant's constructor:
-
-```ocaml
-# show (Backend.Dummybackend.am_i "Bob" (Ast_builder.Default.evar ~loc "x"));;
-match x with | Pir_Bob -> true | _ -> false
-- : unit = ()
-```

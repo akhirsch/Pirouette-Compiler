@@ -41,13 +41,6 @@ open Ast_builder.Default
 
 let loc = Location.none
 
-(* Locations are values of the generated location variant, like in the dummy
-   backend. Since we know [me] at compile time, `am_i` doesn't need the
-   runtime either. *)
-let location_type = Dummybackend.location_type
-let who_i_am = Dummybackend.who_i_am
-let am_i = Dummybackend.am_i
-
 (* Generated:
    let () = Http_runtime.init ~self:{ Http_runtime.name = "Alice"; host = "localhost"; port = 8000 }
      [ { Http_runtime.name = "Bob"; host = "localhost"; port = 7000 }; ... ] *)

@@ -55,11 +55,3 @@ Recv label receives from the source:
 Http_runtime.recv_label "Bob"
 - : unit = ()
 ```
-
-AmI checks against the participant's constructor:
-
-```ocaml
-# show (Backend.Http_backend.am_i "Bob" (Ast_builder.Default.evar ~loc "x"));;
-match x with | Pir_Bob -> true | _ -> false
-- : unit = ()
-```

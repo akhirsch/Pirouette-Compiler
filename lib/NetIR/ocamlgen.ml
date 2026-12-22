@@ -24,7 +24,11 @@ struct
     | Net.StringTy _ -> [%type: string]
     | Net.BoolTy _ -> [%type: bool]
     | Net.FunTy (_, t1, t2) -> [%type: [%t type_gen t1] -> [%t type_gen t2]]
-    | Net.LocTy (_, ids) -> B.location_type (List.map (fun (_, x) -> x) ids)
+    | Net.LocTy (_, _) ->
+        (* Returns the location type.
+           Since locations are all members of the variant constructed
+           in `program_gen`, we can simply return that variant as our type. *)
+        [%type: pir_location]
 
   (*------------------- PATTERN GENRATION ---------------------------*)
   (* Convert a NetIR pattern into an OCaml pattern *)
@@ -147,9 +151,12 @@ struct
     | Net.Unop (_, u, e) -> unop_gen u (expr_gen e)
     | Net.Binop (_, b, e1, e2) -> binop_gen b (expr_gen e1) (expr_gen e2)
     (* Communication Primitives *)
-    (* Send e to n, e is the payload and n is the name which holds a location
-       pass the payload code text AND the value added this so that stdout testing for
-       the emulated background log holds more info here that is the payload and what *)
+    (* Send e to n. e is the payload and n is the name which holds a location
+       pass the payload code so that stdout testing for the emulated background
+       can print the actual code for debugging purposes.
+
+       For instance, `send "Alice" (1 + 2)` should print `Bob sent "(1 + 2)" to
+       Alice` instead of `Bob send "3" to Alice`. *)
     | Net.Send (_, e, (_, n)) -> B.send me (expr_gen e) n
     (* of m * typ * name  Recv t from n
        pass the expected type as text so the log shows it *)
@@ -189,7 +196,14 @@ struct
         case: ~lhs ~guard ~rhs *)
           (B.recv_label me n)
           (cases @ [ fallback ])
-    | Net.AmI (_, e) -> B.am_i me (expr_gen e)
+    | Net.AmI (_, e) ->
+        (* Checks whether a location is the participant whose code is being generated.
+           Generated: match e with Pir_Alice -> true | _ -> false *)
+        [%expr
+          match [%e expr_gen e] with
+          | [%p ppat_construct ~loc (Located.lident ~loc ("Pir_" ^ me)) None] ->
+              true
+          | _ -> false]
 
   (*------------------- DECL GENRATION ---------------------------*)
   (* converts a Pirouette declaration into an OCaml AST structure item *)
@@ -211,7 +225,7 @@ struct
     (* Extract the location name and generate a placeholder
       binding, since the location declaration does not require any runtime behavior 
       Note: This branch does not actually create the location variant or initialize a participant
-      We are  generating a placeholder declaration that evaluates to *)
+      We are  generating a placeholder declaration that evaluates to () *)
     | Net.TypeDecl (_, (_, n), t) ->
         Ast_helper.Str.type_ ~loc Recursive
           [ Ast_helper.Type.mk ~loc ~manifest:(type_gen t) { txt = n; loc } ]
@@ -236,7 +250,7 @@ struct
         Ptype_record [...] (yes, these fields — { x : int }). *)
             ~private_:Public
               (* can either be private or public, i chose public because Public because 
-              the generated location constructors need to be available for use throughout the generated code  *)
+              the generated type aliases need to be available for use throughout the generated code  *)
             ~manifest:(Some (type_gen t))
           (* manifest: is this equal to some other existing tyoe: YES thats an alias *)
           (* manifest actually gives that = sign *)
@@ -297,31 +311,26 @@ struct
     (* Locations are collected and declared as a single variant, so location
       calls elsewhere in the program can benefit from Ocaml's type checking. This allows
       undeclared locations to be caught as an error.*)
-    let loc_decls, inter_prog =
-      List.partition
-        (function Net.LocationDecl _ -> true | _ -> false)
-        prog
+    let loc_info, inter_prog =
+      prog
+      |> List.partition_map (function
+        | Net.LocationDecl (_, (_, name), address) -> Either.left (name, address)
+        | other -> Either.right other)
     in
     let loc_variant =
-      if List.is_empty loc_decls then
+      if List.is_empty loc_info then
         (* Without this catch, we may create an "empty" variant:
           "type pir_location = |", which would cause an error *)
         []
       else
         let loc_variant_cases =
-          List.map
-            (fun x ->
-              match x with
-              | Net.LocationDecl (_, (_, id), _) ->
-                  constructor_declaration ~loc
-                    ~name:(Located.mk ~loc ("Pir_" ^ id))
-                    ~args:(Pcstr_tuple [])
-                      (* Location constructors have no arguments *)
-                    ~res:None
-              | _ ->
-                  failwith
-                    "Partitioning function at the top of program_gen failed")
-            loc_decls
+          loc_info
+          |> List.map (fun (name, _) ->
+              constructor_declaration ~loc
+                ~name:(Located.mk ~loc ("Pir_" ^ name)) (* e.g., `Pir_Bob` *)
+                ~args:(Pcstr_tuple [])
+                  (* Location constructors have no arguments *)
+                ~res:None)
         in
         [
           pstr_type ~loc Recursive
@@ -333,25 +342,9 @@ struct
             ];
         ]
     in
-    (* Identity header placed at the top of every generated file
-       Inside [%e ...] [me] is this function's parameter (the real string)
-       Everywhere else inside the quotes [me] is just text in the output *)
-    let who_i_am =
-      if List.is_empty loc_variant then []
-      else
-        (* Generated: let pir_me = "Alice"
-           Binds [me] so AmI checks like ("A" = me) compile *)
-        [ B.who_i_am me ]
-    in
     (* Backend setup, given every declared location and its address *)
-    let init =
-      B.init me
-        (List.filter_map
-           (function
-             | Net.LocationDecl (_, (_, id), a) -> Some (id, a) | _ -> None)
-           loc_decls)
-    in
-    (* Header first (locations before `pir_me`, which uses them), then each
+    let init = B.init me loc_info in
+    (* Header first (locations, then backend setup), then each
        translated declaration in program order. *)
-    loc_variant @ who_i_am @ init @ List.map (decl_gen me) inter_prog
+    loc_variant @ init @ List.map (decl_gen me) inter_prog
 end

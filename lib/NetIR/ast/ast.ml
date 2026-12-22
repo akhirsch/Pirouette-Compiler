@@ -14,7 +14,6 @@ module type Address = sig
 
   val to_literal : 'm t -> ('m * string) option
   (** The string literal the address was built from, if any *)
-  (* TODO: Examine how useful this is *)
 
   val map : ('a -> 'b) -> 'a t -> 'b t
   (** Changes the address's metadata *)
