@@ -135,8 +135,8 @@
     | DATA s=id WALRUS l=nonempty_list(var_decl)                {VariantDecl (mkpos $startpos $endpos, s, l)}
     (* The only difference between 'foreign_id' and 'id' is the
         presence of the '.' character. Since foreign declarations
-        will often be written without the '.' charactetr, the
-        name will be lexed as a standard id. Since both scenarios
+        will often be written without the '.' character, the
+        name will be lexed as an id. Since both scenarios
         are allowed, we simply parse both into ForeignDecls.*)
     | FOREIGN in_name=id WALRUS ext_name=id COLON t=typ         {ForeignDecl (mkpos $startpos $endpos, in_name, ext_name, t)}
     | FOREIGN in_name=id WALRUS ext_name=foreign_id COLON t=typ {ForeignDecl (mkpos $startpos $endpos, in_name, ext_name, t)}
