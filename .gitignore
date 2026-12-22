@@ -1,6 +1,9 @@
 .vscode
 .DS_Store
 
+# Zola `public` build artifacts
+/public/
+
 # OCaml build artifacts
 *.cmi
 *.cmx
